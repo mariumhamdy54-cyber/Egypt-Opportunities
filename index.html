@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة فرص الشباب المصري</title>
+    <meta http-equiv="refresh" content="50000">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <style>
+        :root {
+            --egypt-red: #ce1126;
+            --egypt-white: #ffffff;
+            --egypt-black: #000000;
+            --gold: #c19a3f;
+            --dark-blue: #003087;
+            --light-blue: #007a3d;
+            --light-gray: #f5f5f5;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-gray);
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+        
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* الهيدر */
+        .header {
+            background: linear-gradient(to right, var(--egypt-red), var(--egypt-black));
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+            box-shadow: var(--shadow);
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+            opacity: 0.9;
+        }
+        
+        /* محرك البحث */
+        .search-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .search-box {
+            display: flex;
+            background: white;
+            border-radius: 50px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 2px solid var(--egypt-red);
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+        }
+        
+        .search-box button {
+            background: var(--egypt-red);
+            color: white;
+            border: none;
+            padding: 0 2rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .search-box button:hover {
+            background: var(--dark-blue);
+        }
+        
+        /* صناديق الفرص */
+        .opportunities-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .category-card {
+            position: relative;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            cursor: pointer;
+            border-top: 5px solid var(--egypt-red);
+        }
+        
+        .category-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .category-header {
+            background: linear-gradient(to right, var(--egypt-red), var(--dark-blue));
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .category-header i {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        
+        .category-header h3 {
+            font-size: 1.5rem;
+        }
+        
+        .category-description {
+            padding: 1.5rem;
+            color: #555;
+            height: 120px;
+            overflow: hidden;
+        }
+        
+        /* الصفحات الداخلية */
+        .page-title {
+            text-align: center;
+            margin: 2rem 0;
+            color: var(--egypt-red);
+            font-size: 2rem;
+            position: relative;
+            padding-bottom: 1rem;
+        }
+        
+        .page-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: var(--gold);
+            border-radius: 2px;
+        }
+        
+        .options-container {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            padding: 2rem;
+        }
+        
+        .option-card {
+            width: 300px;
+            height: 200px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 3px solid transparent;
+        }
+        
+        .option-card:hover {
+            transform: scale(1.05);
+            border-color: var(--egypt-red);
+        }
+        
+        .option-card i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: var(--dark-blue);
+        }
+        
+        .option-card h3 {
+            font-size: 1.8rem;
+            color: var(--egypt-red);
+        }
+        
+        /* صفحة الفرص التفصيلية */
+        .opportunity-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+        }
+        
+        .opportunity-card.expanded {
+            grid-column: 1 / -1;
+            transform: scale(1.02);
+            z-index: 10;
+        }
+        
+        .opportunity-header {
+            background: linear-gradient(to right, var(--light-blue), var(--dark-blue));
+            color: white;
+            padding: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .opportunity-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        
+        .opportunity-type {
+            background: var(--gold);
+            color: var(--egypt-black);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .opportunity-body {
+            padding: 1.5rem;
+            max-height: 150px;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+        
+        .opportunity-card.expanded .opportunity-body {
+            max-height: 500px;
+        }
+        
+        .opportunity-footer {
+            padding: 0 1.5rem 1.5rem;
+            display: none;
+        }
+        
+        .opportunity-card.expanded .opportunity-footer {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .register-btn {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            background: var(--egypt-red);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            text-decoration: none;
+        }
+        
+        .register-btn:hover {
+            background: var(--dark-blue);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* القائمة السفلية */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 0.8rem 0;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: var(--transition);
+            padding: 0.5rem;
+            border-radius: 8px;
+            flex: 1;
+            text-align: center;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: rgba(206, 17, 38, 0.1);
+            color: var(--egypt-red);
+        }
+        
+        .nav-item i {
+            font-size: 1.5rem;
+            margin-bottom: 0.3rem;
+        }
+        
+        .nav-item span {
+            font-size: 0.9rem;
+        }
+        
+        /* القائمة الجانبية */
+        .side-menu {
+            position: fixed;
+            top: 0;
+            right: -300px;
+            width: 300px;
+            height: 100%;
+            background: white;
+            box-shadow: -4px 0 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            transition: right 0.4s ease;
+            padding: 2rem 1.5rem;
+            overflow-y: auto;
+        }
+        
+        .side-menu.active {
+            right: 0;
+        }
+        
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--light-gray);
+        }
+        
+        .menu-header h3 {
+            color: var(--egypt-red);
+            font-size: 1.5rem;
+        }
+        
+        .close-menu {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #777;
+        }
+        
+        .menu-item {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            border-right: 4px solid transparent;
+        }
+        
+        .menu-item:hover {
+            background: rgba(206, 17, 38, 0.1);
+            border-right-color: var(--egypt-red);
+            padding-right: 1.5rem;
+        }
+        
+        .back-btn {
+            display: inline-block;
+            margin: 1rem;
+            padding: 0.5rem 1rem;
+            background: var(--light-blue);
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .back-btn:hover {
+            background: var(--dark-blue);
+        }
+        
+        /* صفحة المعلومات */
+        .info-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+        
+        .info-container h2 {
+            color: var(--egypt-red);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--gold);
+        }
+        
+        .info-container p {
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+        }
+        
+        /* نماذج تسجيل الدخول والتسجيل */
+        .auth-form {
+            max-width: 400px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--dark-blue);
+            font-weight: bold;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--egypt-red);
+            box-shadow: 0 0 0 2px rgba(206, 17, 38, 0.2);
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .btn-primary {
+            flex: 1;
+            background: var(--egypt-red);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: var(--transition);
+        }
+        
+        .btn-primary:hover {
+            background: var(--dark-blue);
+        }
+        
+        .btn-secondary {
+            flex: 1;
+            background: var(--light-gray);
+            color: var(--egypt-black);
+            border: 1px solid #ddd;
+            padding: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .btn-secondary:hover {
+            background: #e9e9e9;
+        }
+        
+        .error-message {
+            background: #ffe6e6;
+            color: #d00;
+            padding: 0.8rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            text-align: center;
+            display: none;
+        }
+        
+        .success-message {
+            background: #e6ffe6;
+            color: #007a3d;
+            padding: 0.8rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            text-align: center;
+            display: none;
+        }
+        
+        /* صفحة المفضلة */
+        .favorite-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: var(--gold);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 5;
+        }
+        
+        .favorite-badge.favorited {
+            background: var(--egypt-red);
+        }
+        
+        /* صفحة الإعدادات */
+        .settings-group {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .settings-group h3 {
+            color: var(--dark-blue);
+            margin-bottom: 1rem;
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: var(--egypt-red);
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+        
+        /* التجاوب مع الشاشات المختلفة */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .opportunities-container {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+            
+            .options-container {
+                padding: 1rem;
+            }
+            
+            .option-card {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .nav-item span {
+                font-size: 0.8rem;
+            }
+            
+            .side-menu {
+                width: 280px;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+        
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--egypt-red);
+            border-radius: 5px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--dark-blue);
+        }
+    </style>
+</head>
+<body>
+    <!-- الصفحة الرئيسية -->
+    <div id="home-page" class="page active">
+        <header class="header">
+            <h1>منصة فرص الشباب المصري</h1>
+            <p>منصة تجمع فرص التطوع والبرامج والمسابقات المصرية للشباب في الداخل والخارج. اكتشف فرصًا جديدة لتطوير مهاراتك وبناء مستقبلك.</p>
+        </header>
+        
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="ابحث عن فرصة (برنامج، مسابقة، تدريب، منحة...)">
+                <button id="search-btn"><i class="fas fa-search"></i> بحث</button>
+            </div>
+        </div>
+        
+        <h2 class="page-title">الفئات الرئيسية</h2>
+        
+        <div class="opportunities-container" id="main-categories">
+            <!-- سيتم تعبئة هذه الصناديق بواسطة JavaScript -->
+        </div>
+    </div>
+    
+    <!-- صفحة الاختيار بين محلي ودولي -->
+    <div id="category-page" class="page">
+        <div class="back-btn" onclick="goBack()">
+            <i class="fas fa-arrow-right"></i> العودة
+        </div>
+        <h2 class="page-title" id="category-title">البرامج</h2>
+        
+        <div class="options-container">
+            <div class="option-card" data-type="local">
+                <i class="fas fa-map-marker-alt"></i>
+                <h3>محلي</h3>
+                <p>فرص داخل مصر</p>
+            </div>
+            
+            <div class="option-card" data-type="international">
+                <i class="fas fa-globe-africa"></i>
+                <h3>دولي</h3>
+                <p>فرص خارج مصر</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- صفحة الفرص التفصيلية -->
+    <div id="opportunities-page" class="page">
+        <div class="back-btn" onclick="goBack()">
+            <i class="fas fa-arrow-right"></i> العودة
+        </div>
+        <h2 class="page-title" id="opportunities-title">الفرص المحلية</h2>
+        
+        <div class="opportunities-container" id="opportunities-list">
+            <!-- سيتم تعبئة الفرص بواسطة JavaScript -->
+        </div>
+    </div>
+    
+    <!-- صفحة معلومات الاتصال -->
+    <div id="contact-page" class="page">
+        <div class="back-btn" onclick="showPage('home-page')">
+            <i class="fas fa-arrow-right"></i> العودة للرئيسية
+        </div>
+        
+        <div class="info-container">
+            <h2>معلومات الاتصال</h2>
+            <p><i class="fas fa-map-marker-alt"></i> العنوان: الجيزة، مصر</p>
+            <p><i class="fas fa-phone"></i>الهاتف : 01129462601-01024564806</p>
+            <p><i class="fas fa-envelope"></i> البريد الإلكتروني: egyptyouthopportunities@gmail.com</p>
+            
+            <h2>تابعنا على وسائل التواصل الاجتماعي</h2>
+            <p>
+                <a href="#" style="color: var(--egypt-red); margin-right: 1rem;"><i class="fab fa-facebook fa-2x"></i></a>
+                <a href="#" style="color: var(--egypt-red); margin-right: 1rem;"><i class="fab fa-twitter fa-2x"></i></a>
+                <a href="#" style="color: var(--egypt-red); margin-right: 1rem;"><i class="fab fa-linkedin fa-2x"></i></a>
+                <a href="#" style="color: var(--egypt-red); margin-right: 1rem;"><i class="fab fa-instagram fa-2x"></i></a>
+            </p>
+        </div>
+    </div>
+    
+    <!-- صفحة من نحن -->
+    <div id="about-page" class="page">
+        <div class="back-btn" onclick="showPage('home-page')">
+            <i class="fas fa-arrow-right"></i> العودة للرئيسية
+        </div>
+        
+        <div class="info-container">
+            <h2>من نحن</h2>
+            <p>منصة فرص الشباب المصري هي مبادرة تهدف إلى تمكين الشباب المصري من خلال توفير معلومات شاملة عن الفرص المتاحة لهم داخل مصر وخارجها.</p>
+            <p>تأسست المنصة عام 2025 بهدف جمع كافة الفرص في مكان واحد لتسهيل الوصول إليها وتشجيع الشباب على المشاركة في برامج التنمية والتطوير.</p>
+            
+            <h2>رؤيتنا</h2>
+            <p>أن نكون المنصة الرائدة في مصر التي تمكن الشباب المصري من الوصول إلى أفضل الفرص لتنمية مهاراتهم وخبراتهم.</p>
+            
+            <h2>رسالتنا</h2>
+            <p>توفير بوابة شاملة ومحدثة باستمرار تجمع فرص التطوع والبرامج والمسابقات والتدريبات والمنح والفرص الأخرى التي تفيد الشباب المصري.</p>
+        </div>
+    </div>
+    
+    <!-- صفحة حسابي -->
+    <div id="account-page" class="page">
+        <div class="back-btn" onclick="showPage('home-page')">
+            <i class="fas fa-arrow-right"></i> العودة للرئيسية
+        </div>
+        
+        <div class="info-container">
+            <h2>حسابي</h2>
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <i class="fas fa-user-circle" style="font-size: 5rem; color: var(--dark-blue);" id="user-icon"></i>
+            </div>
+            
+            <div class="user-info" id="user-info">
+                <!-- سيتم تعبئة معلومات المستخدم بواسطة JavaScript -->
+            </div>
+            
+            <div id="auth-section">
+                <!-- سيتم تعبئة قسم المصادقة بواسطة JavaScript -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- صفحة المفضلة -->
+    <div id="favorites-page" class="page">
+        <div class="back-btn" onclick="goBack()">
+            <i class="fas fa-arrow-right"></i> العودة
+        </div>
+        
+        <div class="info-container">
+            <h2><i class="fas fa-bookmark"></i> الفرص المفضلة</h2>
+            <div id="favorites-list">
+                <!-- سيتم تعبئة الفرص المفضلة بواسطة JavaScript -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- صفحة الإعدادات -->
+    <div id="settings-page" class="page">
+        <div class="back-btn" onclick="goBack()">
+            <i class="fas fa-arrow-right"></i> العودة
+        </div>
+        
+        <div class="info-container">
+            <h2><i class="fas fa-cog"></i> الإعدادات</h2>
+            <div id="settings-content">
+                <!-- سيتم تعبئة الإعدادات بواسطة JavaScript -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- صفحة التنبيهات -->
+    <div id="notifications-page" class="page">
+        <div class="back-btn" onclick="goBack()">
+            <i class="fas fa-arrow-right"></i> العودة
+        </div>
+        
+        <div class="info-container">
+            <h2><i class="fas fa-bell"></i> التنبيهات</h2>
+            <div id="notifications-list">
+                <!-- سيتم تعبئة التنبيهات بواسطة JavaScript -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- صفحة المساعدة -->
+    <div id="help-page" class="page">
+        <div class="back-btn" onclick="goBack()">
+            <i class="fas fa-arrow-right"></i> العودة
+        </div>
+        
+        <div class="info-container">
+            <h2><i class="fas fa-question-circle"></i> المساعدة</h2>
+            <div id="help-content">
+                <h3>كيفية استخدام المنصة:</h3>
+                <p>1. تصفح الفرص حسب الفئات المختلفة</p>
+                <p>2. سجل الدخول لحفظ الفرص المفضلة</p>
+                <p>3. تابع آخر الفرص عبر التنبيهات</p>
+                <p>4. اضبط إعداداتك حسب تفضيلاتك</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- القائمة الجانبية -->
+    <div class="side-menu" id="sideMenu">
+        <div class="menu-header">
+            <h3>قائمة المنصة</h3>
+            <button class="close-menu" onclick="toggleSideMenu()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="menu-item" onclick="showPage('home-page'); toggleSideMenu()">
+            <i class="fas fa-home"></i> الصفحة الرئيسية
+        </div>
+        
+        <div class="menu-item" onclick="showPage('contact-page'); toggleSideMenu()">
+            <i class="fas fa-phone-alt"></i> اتصل بنا
+        </div>
+        
+        <div class="menu-item" onclick="showPage('about-page'); toggleSideMenu()">
+            <i class="fas fa-info-circle"></i> من نحن
+        </div>
+        
+        <div class="menu-item" id="menu-account" onclick="showPage('account-page'); toggleSideMenu()">
+            <i class="fas fa-user"></i> حسابي
+        </div>
+        
+        <div class="menu-item" id="menu-notifications" onclick="showPage('notifications-page'); toggleSideMenu()">
+            <i class="fas fa-bell"></i> التنبيهات
+        </div>
+        
+        <div class="menu-item" id="menu-favorites" onclick="showPage('favorites-page'); toggleSideMenu()">
+            <i class="fas fa-bookmark"></i> الفرص المفضلة
+        </div>
+        
+        <div class="menu-item" id="menu-settings" onclick="showPage('settings-page'); toggleSideMenu()">
+            <i class="fas fa-cog"></i> الإعدادات
+        </div>
+        
+        <div class="menu-item" id="menu-help" onclick="showPage('help-page'); toggleSideMenu()">
+            <i class="fas fa-question-circle"></i> المساعدة
+        </div>
+        
+        <div class="menu-item" id="menu-logout" onclick="logoutUser(); toggleSideMenu()" style="display: none;">
+            <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+        </div>
+    </div>
+    
+    <!-- القائمة السفلية -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="showPage('home-page')">
+            <i class="fas fa-home"></i>
+            <span>الرئيسية</span>
+        </div>
+        
+        <div class="nav-item" onclick="showPage('contact-page')">
+            <i class="fas fa-phone-alt"></i>
+            <span>اتصل بنا</span>
+        </div>
+        
+        <div class="nav-item" onclick="toggleSideMenu()">
+            <i class="fas fa-bars"></i>
+            <span>القائمة</span>
+        </div>
+        
+        <div class="nav-item" onclick="showPage('about-page')">
+            <i class="fas fa-info-circle"></i>
+            <span>من نحن</span>
+        </div>
+        
+        <div class="nav-item" onclick="showPage('account-page')">
+            <i class="fas fa-user"></i>
+            <span>حسابي</span>
+        </div>
+    </div>
+
+    <script>
+        // =============== FIREBASE CONFIGURATION ===============
+        const firebaseConfig = {
+            apiKey: "AIzaSyBH500qsZBbEbA-j0t52QLvfPtIAYB0f1k",
+            authDomain: "egypt-youth-opportunities.firebaseapp.com",
+            projectId: "egypt-youth-opportunities",
+            storageBucket: "egypt-youth-opportunities.firebasestorage.app",
+            messagingSenderId: "654588187540",
+            appId: "1:654588187540:web:4a850f31a17da194fff581",
+            measurementId: "G-8Y662SVN59"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // =============== STATE MANAGEMENT ===============
+        const appState = {
+            currentUser: null,
+            userData: {
+                favorites: [],
+                settings: {},
+                profile: {},
+                notifications: []
+            },
+            isLoading: false,
+            error: null
+        };
+
+        // =============== AUTHENTICATION STATE ===============
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                appState.currentUser = user;
+                loadUserData(user.uid);
+                updateUIForLoggedInUser(user);
+            } else {
+                appState.currentUser = null;
+                appState.userData = {
+                    favorites: [],
+                    settings: {},
+                    profile: {},
+                    notifications: []
+                };
+                updateUIForLoggedOutUser();
+            }
+        });
+
+        // =============== USER DATA MANAGEMENT ===============
+        async function loadUserData(userId) {
+            try {
+                const userDoc = await db.collection('users').doc(userId).get();
+                
+                if (userDoc.exists) {
+                    appState.userData = userDoc.data();
+                    updateUserDataUI();
+                } else {
+                    // Create new user document
+                    await db.collection('users').doc(userId).set({
+                        favorites: [],
+                        settings: {
+                            notifications: true,
+                            emailNotifications: true,
+                            language: 'ar',
+                            theme: 'light'
+                        },
+                        profile: {
+                            name: '',
+                            phone: '',
+                            education: '',
+                            interests: [],
+                            joinDate: new Date().toLocaleDateString('ar-EG')
+                        },
+                        notifications: [],
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        lastLogin: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    await loadUserData(userId); // Reload data after creation
+                }
+            } catch (error) {
+                console.error("Error loading user data:", error);
+                showError("خطأ في تحميل بيانات المستخدم");
+            }
+        }
+
+        async function saveUserData() {
+            if (!appState.currentUser) return;
+            
+            try {
+                await db.collection('users').doc(appState.currentUser.uid).update({
+                    ...appState.userData,
+                    lastUpdate: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            } catch (error) {
+                console.error("Error saving user data:", error);
+            }
+        }
+
+        // =============== AUTH FUNCTIONS ===============
+        async function registerUser(email, password, name) {
+            try {
+                appState.isLoading = true;
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                
+                // Update profile
+                await userCredential.user.updateProfile({
+                    displayName: name
+                });
+                
+                // Initialize user data
+                appState.userData.profile.name = name;
+                appState.userData.profile.joinDate = new Date().toLocaleDateString('ar-EG');
+                
+                showSuccess("تم إنشاء الحساب بنجاح!");
+                return true;
+            } catch (error) {
+                showError(getAuthErrorMessage(error));
+                return false;
+            } finally {
+                appState.isLoading = false;
+            }
+        }
+
+        async function loginUser(email, password) {
+            try {
+                appState.isLoading = true;
+                await auth.signInWithEmailAndPassword(email, password);
+                showSuccess("تم تسجيل الدخول بنجاح!");
+                return true;
+            } catch (error) {
+                showError(getAuthErrorMessage(error));
+                return false;
+            } finally {
+                appState.isLoading = false;
+            }
+        }
+
+        async function logoutUser() {
+            try {
+                await auth.signOut();
+                showSuccess("تم تسجيل الخروج بنجاح");
+                showPage('home-page');
+            } catch (error) {
+                showError("خطأ في تسجيل الخروج");
+            }
+        }
+
+        function getAuthErrorMessage(error) {
+            switch(error.code) {
+                case 'auth/email-already-in-use':
+                    return "البريد الإلكتروني مستخدم بالفعل";
+                case 'auth/invalid-email':
+                    return "بريد إلكتروني غير صالح";
+                case 'auth/weak-password':
+                    return "كلمة المرور ضعيفة";
+                case 'auth/user-not-found':
+                    return "المستخدم غير موجود";
+                case 'auth/wrong-password':
+                    return "كلمة المرور خاطئة";
+                default:
+                    return "حدث خطأ غير متوقع";
+            }
+        }
+
+        // =============== UI UPDATES ===============
+        function updateUIForLoggedInUser(user) {
+            // Update account page
+            const userInfoDiv = document.getElementById('user-info');
+            if (userInfoDiv) {
+                userInfoDiv.innerHTML = `
+                    <p>البريد الالكتروني : <strong>${user.email}</strong></p>
+                    <p>الحالة: <strong>مستخدم مسجل</strong></p>
+                    <p>عدد الفرص المفضلة: <strong>${appState.userData.favorites.length}</strong></p>
+                    <p>تاريخ الانضمام: <strong>${appState.userData.profile.joinDate || 'اليوم'}</strong></p>
+                `;
+            }
+            
+            // Update auth section
+            const authSection = document.getElementById('auth-section');
+            if (authSection) {
+                authSection.innerHTML = `
+                    <div class="form-actions">
+                        <button class="btn-primary" onclick="logoutUser()">
+                            <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+                        </button>
+                        <button class="btn-secondary" onclick="showProfileForm()">
+                            <i class="fas fa-edit"></i> تعديل الملف الشخصي
+                        </button>
+                    </div>
+                `;
+            }
+            
+            // Update menu items
+            document.getElementById('menu-logout').style.display = 'block';
+            document.getElementById('menu-favorites').innerHTML = 
+                `<i class="fas fa-bookmark"></i> المفضلة (${appState.userData.favorites.length})`;
+            
+            // Update user icon
+            const userIcon = document.getElementById('user-icon');
+            if (userIcon) {
+                userIcon.style.color = 'var(--egypt-red)';
+            }
+        }
+
+        function updateUIForLoggedOutUser() {
+            // Update account page
+            const userInfoDiv = document.getElementById('user-info');
+            if (userInfoDiv) {
+                userInfoDiv.innerHTML = `
+                    <p>اسم المستخدم: <strong>زائر</strong></p>
+                    <p>الحالة: <strong>مستخدم جديد</strong></p>
+                    <p>عدد الفرص المفضلة: <strong>0</strong></p>
+                    <p>آخر زيارة: <strong>اليوم</strong></p>
+                `;
+            }
+            
+            // Update auth section
+            const authSection = document.getElementById('auth-section');
+            if (authSection) {
+                authSection.innerHTML = `
+                    <div class="auth-form" id="login-form">
+                        <div class="error-message" id="auth-error"></div>
+                        <div class="success-message" id="auth-success"></div>
+                        
+                        <div class="form-group">
+                            <label>البريد الإلكتروني</label>
+                            <input type="email" id="login-email" placeholder="example@email.com">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>كلمة المرور</label>
+                            <input type="password" id="login-password" placeholder="******">
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button class="btn-primary" onclick="handleLogin()">
+                                <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+                            </button>
+                            <button class="btn-secondary" onclick="showRegisterForm()">
+                                <i class="fas fa-user-plus"></i> إنشاء حساب
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Update menu items
+            document.getElementById('menu-logout').style.display = 'none';
+            document.getElementById('menu-favorites').innerHTML = 
+                `<i class="fas fa-bookmark"></i> الفرص المفضلة`;
+            
+            // Update user icon
+            const userIcon = document.getElementById('user-icon');
+            if (userIcon) {
+                userIcon.style.color = 'var(--dark-blue)';
+            }
+        }
+
+        function updateUserDataUI() {
+            // Update favorites count in menu
+            const favoritesMenu = document.getElementById('menu-favorites');
+            if (favoritesMenu) {
+                favoritesMenu.innerHTML = 
+                    `<i class="fas fa-bookmark"></i> المفضلة (${appState.userData.favorites.length})`;
+            }
+            
+            // Update account page if open
+            if (document.getElementById('account-page').classList.contains('active')) {
+                updateUIForLoggedInUser(appState.currentUser);
+            }
+            
+            // Update favorites page if open
+            if (document.getElementById('favorites-page').classList.contains('active')) {
+                loadFavoritesPage();
+            }
+            
+            // Update settings page if open
+            if (document.getElementById('settings-page').classList.contains('active')) {
+                loadSettingsPage();
+            }
+        }
+
+        // =============== FORM HANDLERS ===============
+        function handleLogin() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            if (!email || !password) {
+                showError("يرجى ملء جميع الحقول");
+                return;
+            }
+            
+            loginUser(email, password);
+        }
+
+        function handleRegister() {
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm').value;
+            
+            if (!name || !email || !password || !confirmPassword) {
+                showError("يرجى ملء جميع الحروف");
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showError("كلمات المرور غير متطابقة");
+                return;
+            }
+            
+            if (password.length < 6) {
+                showError("كلمة المرور يجب أن تكون 6 أحرف على الأقل");
+                return;
+            }
+            
+            registerUser(email, password, name);
+        }
+
+        function showRegisterForm() {
+            const authSection = document.getElementById('auth-section');
+            if (authSection) {
+                authSection.innerHTML = `
+                    <div class="auth-form" id="register-form">
+                        <div class="error-message" id="auth-error"></div>
+                        <div class="success-message" id="auth-success"></div>
+                        
+                        <div class="form-group">
+                            <label>الاسم الكامل</label>
+                            <input type="text" id="register-name" placeholder="      ">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>البريد الإلكتروني</label>
+                            <input type="email" id="register-email" placeholder="example@email.com">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>كلمة المرور</label>
+                            <input type="password" id="register-password" placeholder="******">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>تأكيد كلمة المرور</label>
+                            <input type="password" id="register-confirm" placeholder="******">
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button class="btn-primary" onclick="handleRegister()">
+                                <i class="fas fa-user-plus"></i> إنشاء حساب
+                            </button>
+                            <button class="btn-secondary" onclick="showLoginForm()">
+                                <i class="fas fa-sign-in-alt"></i> لدي حساب بالفعل
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function showLoginForm() {
+            const authSection = document.getElementById('auth-section');
+            if (authSection) {
+                authSection.innerHTML = `
+                    <div class="auth-form" id="login-form">
+                        <div class="error-message" id="auth-error"></div>
+                        <div class="success-message" id="auth-success"></div>
+                        
+                        <div class="form-group">
+                            <label>البريد الإلكتروني</label>
+                            <input type="email" id="login-email" placeholder="example@email.com">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>كلمة المرور</label>
+                            <input type="password" id="login-password" placeholder="******">
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button class="btn-primary" onclick="handleLogin()">
+                                <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+                            </button>
+                            <button class="btn-secondary" onclick="showRegisterForm()">
+                                <i class="fas fa-user-plus"></i> إنشاء حساب
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function showProfileForm() {
+            const authSection = document.getElementById('auth-section');
+            if (authSection) {
+                authSection.innerHTML = `
+                    <div class="auth-form" id="profile-form">
+                        <div class="error-message" id="auth-error"></div>
+                        <div class="success-message" id="auth-success"></div>
+                        
+                        <div class="form-group">
+                            <label>الاسم الكامل</label>
+                            <input type="text" id="profile-name" value="${appState.userData.profile.name || ''}" placeholder="    ">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>رقم الهاتف</label>
+                            <input type="tel" id="profile-phone" value="${appState.userData.profile.phone || ''}" placeholder="01000000000">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>المؤهل التعليمي</label>
+                            <select id="profile-education">
+                                <option value="">اختر المؤهل</option>
+                                <option value="ثانوية عامة" ${appState.userData.profile.education === 'ثانوية عامة' ? 'selected' : ''}>ثانوية عامة</option>
+                                <option value="جامعي" ${appState.userData.profile.education === 'جامعي' ? 'selected' : ''}>جامعي</option>
+                                <option value="دراسات عليا" ${appState.userData.profile.education === 'دراسات عليا' ? 'selected' : ''}>دراسات عليا</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>الاهتمامات (مفصولة بفواصل)</label>
+                            <input type="text" id="profile-interests" value="${appState.userData.profile.interests.join(', ') || ''}" placeholder="برمجة, تصميم, لغات">
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button class="btn-primary" onclick="saveProfile()">
+                                <i class="fas fa-save"></i> حفظ التغييرات
+                            </button>
+                            <button class="btn-secondary" onclick="updateUIForLoggedInUser(appState.currentUser)">
+                                <i class="fas fa-times"></i> إلغاء
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        async function saveProfile() {
+            try {
+                const name = document.getElementById('profile-name').value;
+                const phone = document.getElementById('profile-phone').value;
+                const education = document.getElementById('profile-education').value;
+                const interests = document.getElementById('profile-interests').value
+                    .split(',')
+                    .map(item => item.trim())
+                    .filter(item => item);
+                
+                appState.userData.profile = {
+                    ...appState.userData.profile,
+                    name,
+                    phone,
+                    education,
+                    interests
+                };
+                
+                await saveUserData();
+                showSuccess("تم حفظ الملف الشخصي بنجاح");
+                updateUIForLoggedInUser(appState.currentUser);
+            } catch (error) {
+                showError("خطأ في حفظ الملف الشخصي");
+            }
+        }
+
+        // =============== FAVORITES MANAGEMENT ===============
+        async function toggleFavorite(opportunity, category) {
+            if (!appState.currentUser) {
+                showError("يرجى تسجيل الدخول أولاً");
+                showPage('account-page');
+                return;
+            }
+            
+            const index = appState.userData.favorites.findIndex(fav => 
+                fav.title === opportunity.title && fav.category === category
+            );
+            
+            if (index === -1) {
+                // إضافة إلى المفضلة
+                appState.userData.favorites.push({
+                    ...opportunity,
+                    category: category,
+                    addedDate: new Date().toLocaleDateString('ar-EG')
+                });
+                showSuccess("تمت الإضافة إلى المفضلة");
+            } else {
+                // إزالة من المفضلة
+                appState.userData.favorites.splice(index, 1);
+                showSuccess("تمت الإزالة من المفضلة");
+            }
+            
+            await saveUserData();
+            updateUserDataUI();
+        }
+        //
+        function loadFavoritesPage() {
+            const favoritesList = document.getElementById('favorites-list');
+            if (!favoritesList) return;
+            
+            if (!appState.currentUser) {
+                favoritesList.innerHTML = `
+                    <div style="text-align: center; padding: 3rem;">
+                        <i class="fas fa-bookmark" style="font-size: 4rem; color: #ccc; margin-bottom: 1rem;"></i>
+                        <p>يرجى تسجيل الدخول لعرض المفضلة</p>
+                        <button class="btn-primary" onclick="showPage('account-page')">
+                            <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            if (appState.userData.favorites.length === 0) {
+                favoritesList.innerHTML = `
+                    <div style="text-align: center; padding: 3rem;">
+                        <i class="fas fa-bookmark" style="font-size: 4rem; color: #ccc; margin-bottom: 1rem;"></i>
+                        <p>لا توجد فرص مفضلة</p>
+                        <p>أضف فرصًا إلى المفضلة لتظهر هنا</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            favoritesList.innerHTML = appState.userData.favorites.map((fav, index) => `
+                <div class="opportunity-card" style="position: relative;">
+                    <div class="favorite-badge favorited" onclick="removeFavorite(${index})">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <div class="opportunity-header">
+                        <div class="opportunity-title">${fav.title}</div>
+                        <div class="opportunity-type">${fav.category || 'عام'}</div>
+                    </div>
+                    <div class="opportunity-body">
+                        <p>${fav.description || 'لا يوجد وصف'}</p>
+                        ${fav.addedDate ? `
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem; color: #777;">
+                            <i class="fas fa-calendar"></i> تاريخ الإضافة: ${fav.addedDate}
+                        </p>
+                        ` : ''}
+                    </div>
+                    <div class="opportunity-footer">
+                        <a href="${fav.registrationLink || '#'}" class="register-btn" target="_blank" onclick="event.stopPropagation()">
+                            <i class="fas fa-user-plus"></i> سجل الآن
+                        </a>
+                        ${fav.deadlineDate ? `
+                        <p style="margin-top: 1rem; font-size: 0.9rem; color: #777;">
+                            <i class="fas fa-clock"></i> آخر موعد للتسجيل: ${fav.deadlineDate}
+                        </p>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+            
+            // إضافة معالجة النقر للبطاقات في المفضلة
+            document.querySelectorAll('#favorites-list .opportunity-card').forEach(card => {
+                card.addEventListener('click', function(e) {
+                    if (e.target.closest('.favorite-badge') || e.target.closest('.register-btn')) return;
+                    
+                    document.querySelectorAll('.opportunity-card.expanded').forEach(c => {
+                        if (c !== this) c.classList.remove('expanded');
+                    });
+                    
+                    this.classList.toggle('expanded');
+                });
+            });
+        }
+
+        
+
+        async function removeFavorite(index) {
+            appState.userData.favorites.splice(index, 1);
+            await saveUserData();
+            loadFavoritesPage();
+            showSuccess("تمت الإزالة من المفضلة");
+        }
+
+        // =============== SETTINGS MANAGEMENT ===============
+        function loadSettingsPage() {
+            const settingsContent = document.getElementById('settings-content');
+            if (!settingsContent) return;
+            
+            settingsContent.innerHTML = `
+                <div class="settings-group">
+                    <h3><i class="fas fa-bell"></i> إعدادات التنبيهات</h3>
+                    <div class="setting-item">
+                        <span>تفعيل التنبيهات</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="notifications-toggle" 
+                                ${appState.userData.settings?.notifications ? 'checked' : ''}
+                                onchange="updateSetting('notifications', this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <span>التنبيهات عبر البريد الإلكتروني</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="email-notifications-toggle" 
+                                ${appState.userData.settings?.emailNotifications ? 'checked' : ''}
+                                onchange="updateSetting('emailNotifications', this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="settings-group">
+                    <h3><i class="fas fa-language"></i> إعدادات اللغة</h3>
+                    <div class="form-group">
+                        <select id="language-select" onchange="updateSetting('language', this.value)">
+                            <option value="ar" ${appState.userData.settings?.language === 'ar' ? 'selected' : ''}>العربية</option>
+                            
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="settings-group">
+                    <h3><i class="fas fa-palette"></i> إعدادات المظهر</h3>
+                    <div class="form-group">
+                        <select id="theme-select" onchange="updateSetting('theme', this.value)">
+                            <option value="light" ${appState.userData.settings?.theme === 'light' ? 'selected' : ''}>فاتح</option>
+                            <option value="dark" ${appState.userData.settings?.theme === 'dark' ? 'selected' : ''}>داكن</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-actions" style="margin-top: 2rem;">
+                    <button class="btn-primary" onclick="saveSettings()">
+                        <i class="fas fa-save"></i> حفظ الإعدادات
+                    </button>
+                </div>
+            `;
+        }
+
+        function updateSetting(key, value) {
+            if (!appState.userData.settings) {
+                appState.userData.settings = {};
+            }
+            appState.userData.settings[key] = value;
+        }
+
+        async function saveSettings() {
+            try {
+                await saveUserData();
+                showSuccess("تم حفظ الإعدادات بنجاح");
+            } catch (error) {
+                showError("خطأ في حفظ الإعدادات");
+            }
+        }
+
+        // =============== NOTIFICATIONS MANAGEMENT ===============
+        function loadNotificationsPage() {
+            const notificationsList = document.getElementById('notifications-list');
+            if (!notificationsList) return;
+            
+            if (!appState.currentUser) {
+                notificationsList.innerHTML = `
+                    <div style="text-align: center; padding: 3rem;">
+                        <i class="fas fa-bell-slash" style="font-size: 4rem; color: #ccc; margin-bottom: 1rem;"></i>
+                        <p>يرجى تسجيل الدخول لعرض التنبيهات</p>
+                        <button class="btn-primary" onclick="showPage('account-page')">
+                            <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            if (appState.userData.notifications.length === 0) {
+                notificationsList.innerHTML = `
+                    <div style="text-align: center; padding: 3rem;">
+                        <i class="fas fa-bell" style="font-size: 4rem; color: #ccc; margin-bottom: 1rem;"></i>
+                        <p>لا توجد تنبيهات جديدة</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            notificationsList.innerHTML = appState.userData.notifications.map(notification => `
+                <div class="notification-item" style="padding: 1rem; margin-bottom: 1rem; background: ${notification.read ? '#f9f9f9' : '#fff0f0'}; border-radius: 8px;">
+                    <h4>${notification.title}</h4>
+                    <p>${notification.message}</p>
+                    <p style="font-size: 0.8rem; color: #777; margin-top: 0.5rem;">
+                        <i class="fas fa-clock"></i> ${notification.date}
+                    </p>
+                </div>
+            `).join('');
+        }
+
+        // =============== UTILITY FUNCTIONS ===============
+        function showError(message) {
+            const errorDiv = document.getElementById('auth-error');
+            if (errorDiv) {
+                errorDiv.textContent = message;
+                errorDiv.style.display = 'block';
+                setTimeout(() => errorDiv.style.display = 'none', 5000);
+            } else {
+                alert(message);
+            }
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('auth-success');
+            if (successDiv) {
+                successDiv.textContent = message;
+                successDiv.style.display = 'block';
+                setTimeout(() => successDiv.style.display = 'none', 5000);
+            }
+        }
+
+        // =============== ORIGINAL CODE FUNCTIONS ===============
+        // بيانات الفئات الرئيسية
+        const categories = [
+            {
+                id: "programs",
+                title: "البرامج",
+                icon: "fas fa-laptop-code",
+                description: "برامج تنمية المهارات والتدريب المهني والبرامج التعليمية المتخصصة للشباب المصري."
+            },
+            {
+                id: "competitions",
+                title: "المسابقات",
+                icon: "fas fa-trophy",
+                description: "مسابقات محلية ودولية في مختلف المجالات العلمية والأدبية والفنية والابتكارية."
+            },
+            {
+                id: "conferences",
+                title: "المؤتمرات والفعاليات",
+                icon: "fas fa-calendar-alt",
+                description: "مؤتمرات وفعاليات مهمة تتيح فرص للتواصل والاطلاع على آخر التطورات في مختلف المجالات."
+            },
+            {
+                id: "training",
+                title: "الدورات التدريبية",
+                icon: "fas fa-graduation-cap",
+                description: "دورات تدريبية متخصصة لتنمية المهارات وزيادة الفرص الوظيفية للشباب."
+            },
+            {
+                id: "grants",
+                title: "المنح",
+                icon: "fas fa-hand-holding-usd",
+                description: "منح دراسية وتمويلية للتعليم والبحث والابتكار داخل مصر وخارجها."
+            },
+            {
+                id: "volunteering",
+                title: "التطوع",
+                icon: "fas fa-hands-helping",
+                description: "فرص تطوعية محلية ودولية تتيح للشباب المساهمة في تنمية المجتمع واكتساب الخبرة."
+            }
+        ];
+
+        // بيانات الفرص الحقيقية
+        const opportunitiesData = {
+            programs: {
+                local: [
+                    { title: "مبادرة براعم مصر الرقمية 2026", description: "مبادرة مجانية من وزارة الاتصالات لتعليم طلاب المرحلة الابتدائية مهارات البرمجة والتكنولوجيا بشكل مبسط المبادرة مخصصة لطلاب الصف الرابع والخامس والسادس الابتدائي", registrationLink: "https://demi.gov.eg/", deadlineDate: "16 يونيو 2026" },
+                    { title: "مبادرة أشبال مصر الرقمية -البرنامج الصيفي 2026", description: " هو مبادرة موجهة لتنمية مهارات الطلاب في التكنولوجيا والبرمجة والابتكار البرنامج مخصص لطلاب الصف الأول الإعدادي حتى الصف الثاني الثانوي", registrationLink: "https://tinyurl.com/bd22vsz3", deadlineDate: "22 يونيو 2026" },
+                    { title: "مبادرة رواد مصر الرقمية", description: "برنامج متقدم بعد أشبال مصر الرقمية مخصص لطلاب الثانوية والخريجين يركز على تنمية مهارات البرمجة المتقدمة والذكاء الاصطناعي وتحليل البيانات يهدف لتأهيل المشاركين لسوق العمل الرقمي والمشاريع التكنولوجية يشمل التدريب تطبيقات عملية ومسابقات ومشاريع تفاعلية التقديم غالبًا لمن تتراوح أعمارهم بين 16 و22 سنة", registrationLink: "https://depi.gov.eg/register", deadlineDate: "5 ابريل 2026" },
+                    { title: "كيان إرادة شباب مصر", description: "كيان شبابي رسمي تابع لوزارة الشباب والرياضة يهدف لتطوير مهارات الشباب وتأهيلهم لسوق العمل وتشجيع المشاركة المجتمعية. أنشطته الأساسية: ورش تدريبية، مبادرات مجتمعية، دعم ذوي الهمم، توعية طلاب الثانوية والجامعة، وفعاليات وطنية وثقافية. ", registrationLink: "https://docs.google.com/forms/d/e/1FAIpQLSewWYb9uxZnTWoW64-KD6JmLFXumYdk-l8qe2ahvcXLYB_Yug/viewform", deadlineDate: " " },
+                    { title: " برنامج سفراء الذكاء الاصطناعي", description: "البرنامج الأكبر لتأهيل غير المتخصصين لاستخدام تقنيات الذكاء الاصطناعي ونشر ثقافة الذكاء الاصطناعي في بيئات العمل.", registrationLink: "https://ese-eg.com/ambassadors/", deadlineDate: "5 ديسمبر 2025" },
+                    { title: "مبادرة سفراء سلامة المرضى.", description: "برنامج أطلقته وزارة الصحة والسكان المصرية لتشجيع أفراد المجتمع والعاملين في القطاع الصحي على نشر ثقافة سلامة المرضى وتعزيز الوعي الصحي بهدف تحسين جودة الخدمات الطبية وحماية المرضى من المخاطر داخل أماكن الرعاية الصحية.", registrationLink: "https://docs.google.com/forms/d/e/1FAIpQLSeCdKs79N6YxmsdCTj9FE1I0ZvA-bJMf9KGjylRpZoDswBS0w/viewform?usp=dialog", deadlineDate: "" },
+                    { title: "برنامج منتدى أفكار المشروعات البيئية", description: " البرنامج بيدعم الشباب اللي عندهم أفكار لمشروعات بيئية وعايزين يطوّروها، وده بالتعاون مع مؤسسة القيادات المصرية للتنمية LEAD.", registrationLink: "https://bit.ly/47TvTUk", deadlineDate: "" },
+                    { title: "مبادرة المبدع الرقمي – جيل يحكي", description: "مبادرة وطنية هدفها دعم وتمكين الشباب في المجالات الإبداعية الرقمية زي:الصحافةالإلكترونية – البودكاست – التصوير – الكتابة – إدارة المنصات – المونتاج – والقصص الرقمية. المبادرة بتساعد المشاركين يتعلموا استخدام الأدوات الرقمية بطريقة مبتكرة تخدم التنمية، وتفتح ليهم فرص حقيقية في سوق العمل—وكمان بتشجع على الإبداع داخل مراكز الشباب من خلال تدريب، مسابقات، وفعاليات تفاعلية.", registrationLink: "https://apps.emys.gov.eg/sport/forms_sys/public/emys_form/58", deadlineDate: "" },
+                    { title: "برنامج صُنّاع الأثر", description: "البرنامج من تنظيم مجلس الشؤون الإنسانية الدولية بالتعاون مع مركز الشباب العربي وأكاديمية الإعلام الجديد، وبيقدّم تدريب مكثّف لمدة 3 أسابيع، مع فرصة احتضان لمدة 6 شهور للمشاركين المتميزين. هتتعلّم خلال التدريب: أساسيات السرد القصصي الإنساني ـ كتابة السيناريوهات المؤثرة ـ مهارات التصوير والمونتاج ـ استخدام أدوات الذكاء الاصطناعي في صناعة المحتوى", registrationLink: "https://form.jotform.com/253082914904458" },
+                    { title: "برنامج التدريب الاحترافي في مجال ServiceNow", description: "يهدف البرنامج إلى تزويد المتدربين بخبرة نظرية وعملية على منصة ServiceNow، ويجمع بين أساسيات هندسة البرمجيات والتدريب العملي على تخصيص ServiceNow، والبرمجة النصية والتكامل والأتمتة", registrationLink: "https://tinyurl.com/yuk6jetn", deadlineDate: "" }
+                ],
+                international: [
+                    { title: "Yale Young Global Scholars (YYGS) ", description: "برنامج YYGS هو برنامج صيفي في جامعة ييل للطلاب المتفوقين حول العالم. يقدم البرنامج دورات أكاديمية متقدمة، وتجارب بحثية، وفرصة للقاء طلاب من جميع أنحاء العالم.", registrationLink: "https://apply.globalscholars.yale.edu/apply/?sr=396e3a1b-b883-43d7-bec2-887662f36919", deadlineDate: "7 يناير 2026" },
+                    { title: "Yale Young African Scholars (YYAS)", description: "YYAS هو برنامج صيفي مكثف لطلاب المدارس الثانوية في أفريقيا. يساعد الطلاب على تحسين مهاراتهم الأكاديمية، واستكشاف الخيارات الجامعية والمهنية، والتواصل مع القادة الشباب في جميع أنحاء أفريقيا.", registrationLink: "https://apply.globalscholars.yale.edu/apply/?sr=35fee83e-517b-40cb-999c-5976814b96d4", deadlineDate: "21 يناير 2026" },
+                    { title: "Girls Who Code", description: "تُقدِّم منظمة Girls Who Code برامج مجانية لتعليم الفتيات مهارات البرمجة والتكنولوجيا، مع فرص للتواصل مع خبراء المجال. البرامج مُصمَّمة خصيصًا لطالبات المدارس الثانوية، وتهدف إلى تمكينهن في مجال علوم الكمبيوتر.", registrationLink: "https://girlswhocodesm.smapply.io/", deadlineDate: "" },
+                    { title: "Tech Girls Program", description: "هو برنامج أمريكي مميز موجه للفتيات المهتمات بالتكنولوجيا والعلوم والهندسة والرياضيات (STEM)، وهدفه تمكين الفتيات الصغيرات من الشرق الأوسط وشمال إفريقيا في مجالات التقنية والقيادة.", registrationLink: "https://www.techgirls.org", deadlineDate: "" },
+                    { title: "Stanford Mathematics Camp (SUMAC)", description: "هو واحد من أقوى البرامج الصيفية في العالم لطلاب الثانوية المهتمين بالرياضيات المتقدمة والبحث العلمي.", registrationLink: "https://sumac.stanford.edu", deadlineDate: "" },
+                    { title: "Leadership in the Business World (LBW)", description: "هو برنامج صيفي مرموق تنظمه جامعة بنسلفانيا (UPenn)، وتحديدًا كلية وارتون (Wharton School)، واحدة من أفضل كليات إدارة الأعمال في العالم.", registrationLink: "https://globalyouth.wharton.upenn.edu/summer-high-school-programs/lbw", deadlineDate: "" },
+                    { title: "Notre Dame Leadership Seminars (NDLS)", description: "هو برنامج صيفي مجاني ومتميز تنظمه جامعة نوتردام (University of Notre Dame) في أمريكا، يهدف لتطوير مهارات القيادة والفكر النقدي لدى طلاب الثانوية المتفوقين من حول العالم.", registrationLink: "https://precollege.nd.edu/leadership-seminars", deadlineDate: "" },
+                    { title: "Program in Mathematics for Young Scientists (PROMYS)", description: "هو واحد من أعرق  البرامج الصيفية في العالم لطلاب الثانوية المهتمين بالرياضيات البحثية العميقة.", registrationLink: "https://promys.org", deadlineDate: "" },
+                    { title: "Lumiere Research Scholar Program", description: "هو برنامج بحثي دولي مميز لطلاب الثانوية يتيح لهم العمل على مشروعات بحث علمي فردية بإشراف باحثين من جامعات مرموقة مثل Harvard, Stanford, MIT وغيرهم.", registrationLink: " https://www.lumiere-education.com", deadlineDate: "" },
+                    { title: "Summer Science Program (SSP)", description: "هو برنامج صيفي دولي مكثف للطلاب الموهوبين في العلوم والرياضيات، ويركز على البحث العلمي الواقعي والتجارب العملية", registrationLink: "https://summerscience.org", deadlineDate: "" },
+                    
+                ]
+            },
+            competitions: {
+                local: [
+                    { title: "مسابقة المبدع الصغير", description: "مسابقة المبدع الصغير هي مبادرة وطنية تهدف لاكتشاف ودعم مواهب الأطفال والشباب في مجالات مثل الأدب، الفنون، العلوم والابتكار، حيث يقدّم المشاركون أعمالهم ليتم تقييمها من لجان متخصصة، وتختار المسابقة أفضل الإبداعات على مستوى الجمهورية، مما يمنح الطلاب فرصة للتعبير عن موهبتهم وتنميتها ويعزز ثقتهم بأنفسهم.", registrationLink: "https://www.ckp.eg/PrizeRequirements", deadlineDate: "31 ديسمبر 2025" },
+                    { title: "مسابقة Global Cyber Champion", description: "تهدف المسابقة إلى تمكين طلاب الجامعات والمتخصصين في مجال الأمن السيبراني وتأهيلهم لمواجهة الأخطار السيبرانية. وتتضمن جلسات تفاعلية وورش عمل وتحديات على المستويين الوطني والعالمي، بهدف رفع الوعي بالأمن السيبراني وتنمية المهارات التقنية للطلاب في جميع أنحاء الجمهورية.", registrationLink: "https://tinyurl.com/2c35rejh", deadlineDate: "" },
+                    { title: " مسابقة الرياضيات في كل مكان – الموسم الخامس | Mathematics Everywhere – Season 5", description: "تعلن أكاديمية البحث العلمي والتكنولوجيا عن الموسم الخامس من مسابقة الرياضيات في كل مكان لعام 2026 لطلاب المدارس حتى الصف الثاني عشر، احتفالًا باليوم العالمي للرياضيات. تشمل المسابقة مجالات مثل رحلة العلماء العرب في الرياضيات، الرياضيات التطبيقية، الإحصاء، الهندسة، الجبر، والموضوعات العامة", registrationLink: "", deadlineDate: "31 ديسمبر 2025" },
+                    { title: "مسابقة DIGITOPIA", description: "هي مبادرة وطنية تطلقها وزارة الاتصالات وتكنولوجيا المعلومات في مصر لاكتشاف ودعم المبدعين في المجالات الرقمية، وتستهدف طلاب المدارس والجامعات والخريجين حتى سن 35 عامًا، مع مسارات تشمل البرمجة والذكاء الاصطناعي والأمن السيبراني وتصميم الألعاب والفنون الرقمية. تهدف المسابقة إلى تنمية مهارات الابتكار وتحويل الأفكار إلى حلول رقمية تخدم المجتمع، وتتيح مراحل تدريب وتطوير للمشروعات، مع جوائز إجمالية تصل إلى 10 ملايين جنيه وفرص حقيقية للاحتضان والدعم الفني.", registrationLink: "https://digitopia.gov.eg/?utm_source=chatgpt.com", deadlineDate: "" },
+                    { title: "مسابقة المقال البيئي للشباب تحت شعار الهيدروجين الأخضر: طاقة المستقبل بين سطورك", description: "تطلق مؤسسة حماة الأرض بالتعاون مع وزارة الشباب والرياضة النسخة الثانية من مسابقة المقال البيئي للشباب تحت شعار الهيدروجين الأخضر: طاقة المستقبل بين سطورك، بهدف تشجيع فئة الشباب من 16 إلى 30 عامًا على التعبير عن رؤيتهم لدور الهيدروجين الأخضر في تحقيق الاستدامة، وبحث فرصه وتحدياته وتأثيره على الاقتصاد والمجتمع. يمكن المشاركة بمقال عربي أو إنجليزي لا يتجاوز 1000 كلمة، على أن يكون العمل أصليًا، وتُمنح جوائز مالية وشهادات تقدير للمراكز الثلاثة الأولى، مع نشر أفضل المقالات في كتيّب رقمي خاص.", registrationLink: "https://docs.google.com/forms/d/e/1FAIpQLSeK8YVCwI_AQUGNOo3lrt7JjShleDQu0F7HlysSlwj5HaHI3A/viewform?usp=dialog", deadlineDate: " 1 يناير 2026" },
+                    { title: "مسابقة رالي مصر لريادة الأعمال لموسم 2026.", description: " أعلن رالي مصر لريادة الأعمال عن فتح باب التقديم رسميًا لموسم 2026 — أكبر مسابقة جامعية في مصر لدعم الأفكار والمشروعات الناشئة.لو عندك فكرة مشروع، أو شغال على ستارت أب في مراحلها الأولى… فالمسابقة دي هي فرصتك إنك تبدأ صح وتاخد دعم حقيقي.", registrationLink: "https://forms.gle/f9dGmUGXaBePvKCH9", deadlineDate: "" },
+                    { title: "مسابقة مصر الرقمية 2025", description: "مسابقة مصر الرقمية بتدعو كل طلاب الجامعات والمبرمجين ورواد التكنولوجياإنهم يشاركوا في حل مشكلات حقيقية في مصر باستخدام التكنولوجيا.", registrationLink: "https://forms.gle/WZjM735r3Wr7jb85A", deadlineDate: "15/11/2025." },
+                    { title: "مسابقة المهارات الوطنية 2026 (National Skills Competition 2026)", description: "تهدف المسابقة إلى تشجيع الشباب المصري على الإبداع وتنمية المهارات التقنية والمهنية التي تواكب متطلبات سوق العمل المحلي والعالمي، من خلال منافسات وطنية تمهّد للمشاركة في المسابقة العالمية للمهارات (WorldSkills 2026).", registrationLink: " https://privatesector.moic.gov.eg/en/opportunities/835", deadlineDate: "" },
+
+                ],
+                international: [
+                    { title: "مسابقة آيسف (ISEF)", description: "هي أكبر معرض علمي دولي لطلاب المدارس من سن 13 إلى 18 عامًا، وتهدف إلى دعم الإبداع والبحث العلمي بين الشباب. يشارك الطلاب فيها عبر مشروعات مبتكرة في مجالات متعددة مثل البيئة والطاقة والهندسة والعلوم الحيوية. تبدأ المشاركة من المعارض المحلية في كل دولة، ثم يتأهل الفائزون لتمثيل بلادهم في المرحلة الدولية بالولايات المتحدة. توفر المسابقة فرصة لعرض الابتكارات أمام خبراء عالميين والحصول على جوائز مميزة ودعم أكاديمي، مما يجعلها منصة مهمة لاكتشاف علماء المستقبل.", registrationLink: "https://www.societyforscience.org/isef/?utm_source=chatgpt.com", deadlineDate: "" },
+                    { title: "Egypt International Science and Technology Fair (EISTF)", description: "هو معرض ومسابقة علمية دولية تُقام في مصر، ويشارك فيها طلاب المرحلة الثانوية والجامعات من خلال مشروعات بحثية أو ابتكارية في مجالات العلوم والهندسة. تهدف المسابقة إلى دعم الإبداع العلمي وتمكين الطلاب من عرض أفكارهم أمام لجان تحكيم متخصصة، مع توفير جوائز وفرص مميّزة للفائزين. تُعد EISTF منصة مهمة لتنمية مهارات البحث العلمي والتصميم الهندسي، وتمنح المشاركين فرصة لإبراز مشاريعهم على مستوى محلي ودولي.", registrationLink: "https://eistf.eg-ase.org/?utm_source=chatgpt.com", deadlineDate: "" },
+                    { title: "IYMC – International Youth Math Challenge ", description: "هي مسابقة رياضيات دولية أونلاين موجهة لطلاب المرحلة الثانوية والجامعية من جميع دول العالم، وتركز على التفكير المنطقي وحل المشكلات الرياضية العميقة بعيدًا عن الحفظ، وتتكون من عدة مراحل تبدأ بجولة تأهيلية ثم مراحل متقدمة، ويحصل المشاركون على شهادات رسمية مع جوائز للمتميزين. ", registrationLink: "https://iymc.info/", deadlineDate: "30 نوفمبر 2026" },
+                    { title: "NASA Space Apps Challenge", description: "هي هاكاثون دولي سنوي تنظمه ناسا، يتيح للطلاب والمبرمجين والمصممين والعلماء من جميع أنحاء العالم استخدام بيانات فضائية مفتوحة لحل تحديات واقعية على الأرض وفي الفضاء. يمكن المشاركة فردياً أو ضمن فريق", registrationLink: "https://www.spaceappschallenge.org/about/?utm_source=chatgpt.com", deadlineDate: "" },
+                    { title: "The Earth Prize", description: "هي مسابقة عالمية سنوية موجّهة للطلاب من 13 إلى 19 عامًا، وتهدف إلى تشجيع الشباب على ابتكار حلول قابلة للتطبيق لمشكلات البيئة والاستدامة. يشارك الطلاب بمشاريع أو أفكار مبتكرة تعالج قضايا مثل التلوث، الطاقة، المياه، المناخ، أو إدارة الموارد. توفر المسابقة برنامجًا تدريبيًا وإرشادًا من خبراء عالميين، وتمنح جوائز مالية كبيرة للفِرق الفائزة ومدارسهم، مما يجعلها منصة مهمة لدعم الجيل الجديد من المبدعين في مجال حماية البيئة.", registrationLink: "https://www.theearthprize.org/?utm_source=chatgpt.com", deadlineDate: "31 يناير 2026" },
+                    { title: "USACO – USA Computing Olympiad", description: "مسابقة أمريكية في البرمجة والذكاء الحاسوبي للطلاب، تعتمد على حل مشكلات برمجية بمستويات متدرجة من السهولة إلى الاحتراف، وتهدف لتطوير مهارات التفكير المنطقي والخوارزميات، والطلاب المتفوقون فيها يمكن أن يتأهلوا لفرق تدريبية متقدمة.", registrationLink: " https://usaco.org/ ", deadlineDate: "" },
+                    { title: "National Invention Convention", description: "برنامج ومسابقات تهدف لتشجيع الطلاب على الابتكار، حيث يبتكر المشاركون حلولًا أو نماذج أولية تعالج مشكلات حقيقية، ثم يعرضونها أمام محكّمين للحصول على جوائز وفرص للتطوير.", registrationLink: "https://inhub.thehenryford.org/icw/about/news/newsdetails/Detail/from-young-inventor-to-global-advocate--anneliese-gegenheimer-on-the-power-of-staying-connected", deadlineDate: "" },
+                    { title: "Conrad Challenge", description: "مسابقة عالمية للابتكار تهدف لجعل الطلاب يصممون مشاريع علمية وتكنولوجية قابلة للتنفيذ. يعمل المشاركون كفرق ويقدمون حلولًا مبتكرة في مجالات متنوعة مثل الطاقة والصحة والفضاء وريادة الأعمال.", registrationLink: "https://conrad.spacecenter.org/ ", deadlineDate: "" },
+                    { title: "Regeneron Science Talent Search", description: "مسابقة علمية مرموقة لطلاب المرحلة الثانوية في أمريكا، تعتمد على تقديم مشروع بحث علمي عالي المستوى، ثم المرور بمراحل تقييم قوية تشمل التقارير العلمية والمقابلات والعرض أمام لجان تحكيم.", registrationLink: "https://www.societyforscience.org/regeneron-sts/ ", deadlineDate: "" },
+                    { title: "DuPont Challenge Science Essay Competition", description: "مسابقة مقالات علمية تهدف لتعزيز مهارات الكتابة العلمية، حيث يكتب الطلاب مقالات قصيرة تشرح فكرة علمية أو تطبيق تكنولوجي بطريقة واضحة ودقيقة، ثم تُقيّم الأعمال بناءً على جودة المحتوى والبحث.", registrationLink: "https://usascholarships.com/the-dupont-challenge-science-essay-competition/", deadlineDate: "" },
+                  
+                ]
+            },
+            conferences: {
+                local: [
+                    { title: " SHE CAN – Women Entrepreneurship Event", description: "أكبر فعالية لتمكين روّاد/روّادات الأعمال (منظّمة من Entreprenelle)", registrationLink: "https://entreprenelle.com/", deadlineDate: "" },
+                    { title: "Egypt Innovation Week (أسبوع الابتكار المصري 2026)", description: "أسبوع كامل من ورش عمل، جلسات، مسابقات للمبتكرين وروّاد الأعمال", registrationLink: "https://egyptinnovationweek.com/2026 ", deadlineDate: "" },
+                    { title: "Techne Summit Egypt 2026", description: "مؤتمر ضخم في مصر يجمع آلاف الحضور، متحدثين، ومستثمرين من 70+ دولة، مع فرص تواصل وعروض مشاريع وشركات ناشئة.", registrationLink: "https://technesummit.com/?utm_source=chatgpt.com", deadlineDate: "" },
+                    { title: "Cairo ICT – معرض التكنولوجيا الأكبر في مصر", description: "واحد من أكبر وأهم فعاليات التكنولوجيا في مصر والشرق الأوسط وأفريقيا، ويُقام سنويًا في القاهرة تحت رعاية وزارة الاتصالات وتكنولوجيا المعلومات وبمشاركة واسعة من الوزارات والهيئات الحكومية والشركات الكبرى والناشئة.", registrationLink: "https://cairoict.com/?utm_source=chatgpt.com", deadlineDate: " 8–11 نوفمبر 2026" },
+                    { title: "TEDx في مصر 🇪🇬", description: "TEDx هي فعاليات محلية مستقلة مرخّصة من TED العالمية، هدفها مشاركة أفكار تستحق الانتشار من خلال خطابات قصيرة ملهمة في مجالات التكنولوجيا، التعليم، التصميم، المجتمع، الريادة وغيرها.", registrationLink: "https://www.ted.com/tedx", deadlineDate: "" },
+                    { title: "IEEE Egypt Conference (مؤتمرات IEEE الطلابية)", description: "هي فعاليات طلابية ومهنية تنظمها IEEE Egypt Section بالتعاون مع فروع الطلاب في الجامعات المصرية مثل Nile University، AAST، Cairo University، Ain Shams. تشمل الفعاليات مؤتمرات وورش عمل في الهندسة، الذكاء الاصطناعي، الأمن السيبراني، وبرمجة الروبوتات، إضافةً إلى مسابقات وعروض مشاريع طلابية. تهدف هذه الفعاليات إلى تطوير مهارات الطلاب التقنية وربطهم بالمجتمع المهني، كما توفر فرصًا للتواصل مع خبراء ومهندسين ومبتكرين محليًا وعالميًا.", registrationLink: "https://www.ieee.org/membership/ieee/volunteers/sections/egypt%E2%80%91section.html", deadlineDate: "" },
+                    { title: "ScienceFest Egypt – مهرجان العلوم المصري", description: "هو مهرجان علمي سنوي يركز على نشر الثقافة العلمية والابتكار بين الطلاب والشباب في مصر. يضم المعرض تجارب علمية تفاعلية، ورش عمل STEM، محاضرات وندوات علمية، ومسابقات للطلاب لتقديم أبحاثهم ومشاريعهم. يتيح المهرجان الفرصة للشباب للتعرف على أحدث التطورات العلمية والتكنولوجية، وتطبيق مفاهيم العلوم في أنشطة عملية، كما يشجع على التفكير الإبداعي والتجريبي في مختلف المجالات العلمية.", registrationLink: "https://sciencefestegypt.org/", deadlineDate: "" },
+                    { title: "TIEC Startup Events – فعاليات مركز الإبداع التكنولوجي (ITIDA)", description: "ينظم مركز الإبداع التكنولوجي (TIEC) التابع لـ ITIDA فعاليات لدعم الشباب ورواد الأعمال، مثل مسابقات عرض المشاريع (Startup Pitch)، وبرامج تمويل وتوجيه للشركات الناشئة، وورش عمل في الذكاء الاصطناعي والتقنيات الحديثة. تُقام هذه الفعاليات غالبًا في القرية الذكية – Smart Village بالقاهرة، وتجمع بين طلاب الجامعات، المستثمرين، والخبراء في مجال الابتكار والتكنولوجيا. الهدف هو تمكين الشباب المصري من إطلاق مشاريعهم وتحويل أفكارهم إلى منتجات حقيقية قابلة للسوق.", registrationLink: "https://tieccairo.com/", deadlineDate: "" },
+                    
+                ],
+                international: [
+                    { title: "CES – Consumer Electronics Show", description: " من أكبر معارض التكنولوجيا في العالم — تكنولوجيا استهلاكية، AI، روبوتات، أجهزة ذكية.", registrationLink: "https://www.ces.tech/", deadlineDate: "" },
+                    { title: "Web Summit", description: "مؤتمر ضخم يجمع روّاد أعمال، مستثمرين، شركات تقنية من كل أنحاء العالم.", registrationLink: "https://websummit.com/", deadlineDate: "" },
+                    { title: "TechCrunch Disrupt", description: "حدث مهم للشركات الناشئة — مسابقات Pitch، مستثمرين، جلسات تعليمية.", registrationLink: "https://techcrunch.com/events/disrupt/", deadlineDate: "" },
+                    { title: "SXSW (South by Southwest)", description: "يجمع بين التكنولوجيا، الموسيقى، الأفلام، Startups، Innovation", registrationLink: "https://sxsw.com/", deadlineDate: "" },
+                    { title: "Slush", description: "من أكبر تجمعات Startup في أوروبا — فرص استثمار، عروض مشاريع، AI، Tech.", registrationLink: "https://www.slush.org/", deadlineDate: "" },
+                    { title: " VivaTech", description: "مؤتمر ومعرض تكنولوجيا عالمي — تركيز على AI، Digital Transformation، Startups.", registrationLink: "https://vivatechnology.com/", deadlineDate: "" },
+                    { title: "Mobile World Congress (MWC) Barcelona", description: "أكبر معرض ومؤتمر عالمي في مجال الاتصالات والتقنيات المتنقلة، يشمل شبكات 5G/6G، AI، IoT، الواقع الممتد، والحلول الرقمية للبنية التحتية.", registrationLink: "https://www.mwcbarcelona.com/", deadlineDate: "" },
+                    { title: "Collision Conference", description: "مؤتمر سريع النمو يجمع روّاد أعمال، مستثمرين، شركات تقنية ناشئة ومتقدمة من مختلف القطاعات — AI، FinTech، EdTech، CleanTech وغيرها.", registrationLink: "https://collisionconf.com/", deadlineDate: "" },
+                    { title: "NVIDIA GTC (GPU Technology Conference)", description: "مؤتمر يهتم بالذكاء الاصطناعي، الحوسبة عالية الأداء، البيانات الكبيرة، التدريب على النماذج والتطبيقات الصناعية — مناسب للمهتمين بالـ AI المتقدم.", registrationLink: "https://www.nvidia.com/gtc/", deadlineDate: "" },
+                    { title: " Google I/O", description: "مؤتمر السنوي من Google للمطورين مع تحديثات Android وAI وCloud وWeb technologies — مناسب للمطورين والمبتكرين.", registrationLink: "https://io.google/" },
+                ]
+            },
+            training: {
+                local: [
+                    { title: "تدريب اونلاين مجانى للشباب", description: "منحة تدريب أونلاين مجانية في الوعي الرقمي، السلامة الرقمية، والأمن السيبراني متاحة من سن 15 عامًا، التدريب ذاتي حتى 28 ديسمبر ويمكن اختيار برنامجين فقط", registrationLink: " https://forms.office.com/r/Xbdzu4MR0g،", deadlineDate: " 11 ديسمبر" },
+                    { title: "تدريب وتوظيف لطلاب وخريجي إعلام جامعة القاهرة", description: "فرصة تدريب وتوظيف من Telegraph Egypt لطلاب وخريجي إعلام جامعة القاهرة لتطوير المهارات المهنية والانضمام لفريق ديناميكي مع فرصة للتوظيف بعد البرنامج", registrationLink: "https://bit.ly/4qXRG4t", deadlineDate: "" },
+                    { title: "برنامج تعلم الإيطالية مجانًا", description: "فرصة مجانية من صندوق تطوير التعليم لتعلم اللغة الإيطالية وتأهيل الشباب لسوق العمل الدولي عبر تدريب إلكتروني شامل للمهارات الأساسية والمصطلحات المهنية ومتاح من الإعدادية وحتى الخريجين.", registrationLink: "https://bit.ly/3XwhQOv", deadlineDate: "" },
+                    { title: "برنامج الدبلوماسية الشبابية", description: "برنامج من وزارة الشباب والرياضة لتأهيل الشباب المصري في الدبلوماسية الشبابية وبناء القدرات الدولية، مع فرص للمشاركة في الفعاليات المحلية والإقليمية والدولية وتنمية مهارات القيادة والتمثيل الشبابي.", registrationLink: "https://eydp.emys.gov.eg/", deadlineDate: "" },
+                    { title: "هاكثون الشباب للذكاء الاصطناعي", description: "مسار تدريب مجاني في الذكاء الاصطناعي من وزارة الشباب والرياضة ومايكروسوفت لمدة ٨ أيام يتضمن تعلم أدوات الـAI وتنفيذ مشروع عملي مع فرصة للمشاركة في مسابقة وشهادة حضور للمشتركين.", registrationLink: "https://forms.office.com/r/ZHcCjpk3Ei", deadlineDate: "" },
+                    { title: "برنامج اختراق سوق العمل 2025", description: "برنامج مجاني بيوفّر تدريب عملي وورش تفاعلية ومقابلات توظيف لخريجي 2023–2025، وبيساعدك تبني مسار مهني واضح بدعم مدربين وخبراء في أهم مجالات سوق العمل، مع فرص مشاركة في أكبر ملتقى توظيفي بالصعيد", registrationLink: "https://shorturl.at/fY8fV", deadlineDate: "" },
+                    { title: "كورسات الإنجليزية المجانية أونلاين بالجامعة الأمريكية 2025", description: "لتسجيل في كورسات الإنجليزية أونلاين بالجامعة الأمريكية بالقاهرة متاح الآن للمبتدئين A1 حتى C1 مدة كل مستوى 4 إلى 6 أسابيع مجانية بتمويل الجامعة مع ترجمة أثناء الدراسة واختبارات بعد كل موديل وبعد إتمام 4 دورات زيارة حرم الجامعة بالقاهرة الجديدة اختبار تحديد مستوى 90 دقيقة لتحديد المستوى المناسب", registrationLink: "https://learn-too-earn.blogspot.com/2025/06/blog-post_17.html", deadlineDate: "" },
+                    { title: "تعلم البرمجة بلغة ++c", description: "شرح كامل باللغة العربية من الصفر حتى مفاهيم البرمجة الأساسية والبرمجة الكائنية OOP وإدارة الذاكرة وبناء برامج بسيطة، مع شهادة معتمدة بعد إتمام الدورة", registrationLink: "https://www.m3aarf.com/certificate/36/%D8%A7%D9%84%D8%A8%D8%B1%D9%85%D8%AC%D8%A9-%D8%A8%D9%84%D8%BA%D8%A9-C-Plus-Plus-video#google_vignette", deadlineDate: "" },
+                    { title: "كورس البرمجة للمبتدئين", description: "قناة تعليمية عربية على يوتيوب، تشرح أساسيات البرمجة للمبتدئين تمامًا، تشمل منطق البرمجة، المتغيرات، الجمل الشرطية، الحلقات، الدوال، والمشاريع البسيطة، الشرح منظم ومبسط لتسهيل الفهم بدون الحاجة لأي خبرة سابقة.", registrationLink: "https://www.youtube.com/@CodezillaAR", deadlineDate: "" },
+                    { title: "كورس Word للمبتدئين", description: "قائمة تشغيل على يوتيوب تشرح أساسيات برنامج Microsoft Word من الصفر، تشمل واجهة البرنامج، الكتابة، التنسيق، الجداول، الإضافات، وحفظ الملفات. الشرح بالعربي ومناسب تمامًا للمبتدئين", registrationLink: "https://youtube.com/playlist?list=PL2-aDwsKPbyI21HgB23iW0N6cqqftHO9F&si=L30-EX-PXCaqrjPD", deadlineDate: "" },
+                    
+                ],
+                international: [
+                    { title: "The Junior Academy", description: "برنامج دولي مجاني من The New York Academy of Sciences لتطوير مهارات البحث العلمي والتفكير النقدي والعمل الجماعي في فرق عالمية لطلاب 13–19 سنة عبر تدريب أونلاين لمدة 10 أسابيع مع شهادة دولية وعضوية مجانية لمدة عام.", registrationLink: "https://gsa.smapply.io/prog/student_programs_/", deadlineDate: "" },
+                    { title: "NGO Whisperer Fellowship", description: "برنامج قيادي عالمي مجاني لمدة 7 شهور يهدف لتطوير قادة المنظمات غير الربحية والمشروعات الاجتماعية عبر تدريب احترافي وإرشاد فردي وشبكة علاقات دولية، مع فرص للمشاركة في القمة العالمية للـ NGO Whisperer وعضوية دائمة لشبكة الخريجين.", registrationLink: "https://docs.google.com/forms/d/e/1FAIpQLSe5SFsvNJOsWrWD8EhBSLE6sIh6fcWghz3XSjsUCKMAZ7yJJw/viewform", deadlineDate: "" },
+                    { title: "قمة شباب الشرق الأوسط – مكة 2026", description: "فرصة دولية للشباب المسلمين للمشاركة في برنامج قيادي مُكثّف يشمل ورش مهنية، جلسات ثقافية وإيمانية، بناء شبكة علاقات دولية، وأداء العمرة، مع توفير السكن والوجبات والدعم الجزئي أو الكامل. البرنامج متاح لمن سنّهم بين 15 و40 عامًا من مختلف الدول، دون الحاجة لشهادات لغة.", registrationLink: "https://careers.msqfon.com/?p=5559", deadlineDate: "" },
+                    { title: " تدريب مايكروسوفت المجانية العالمية 2025", description: "ورات مايكروسوفت المجانية 2025 تمويل مجانية مع شهادة برسوم رمزية دراسة أونلاين 100% للأعمار والجنسيات والطلاب والخريجين والمهنيين مجالات Microsoft 365 Power BI إدارة مشاريع الذكاء الاصطناعي محلل أعمال Copilot للتسويق تطوير ويب UX تصميم أوفيس 365 دايناميكس 365 SQL Server فيجوال ستوديو Azure مميزات شهادة رسمية بدون شروط تفتح فرص عمل", registrationLink: "https://www.coursera.org/courses?query=microsoft", deadlineDate: "" },
+                    { title: "تعلم الإنجليزية مجانًا من مصادر أكسفورد الرسمية", description: "فرصة لتعلم اللغة الإنجليزية مجانًا عبر منصات تابعة لجامعة أكسفورد ومؤسسات تعليمية معتمدة، بمحتوى منظم من المستوى A1 إلى C2 يمكن البدء فيه فورًا دون أي رسوم، مع إمكانية شهادة مدفوعة اختيارية. يشمل المحتوى قواعد ونطق وتحدث واستماع ومواد تفاعلية تدعم التطور اللغوي من مصادر عالمية موثوقة.", registrationLink: "oxfordonlineenglish.com", deadlineDate: "" },
+                    { title: "Harvard – The Architectural Imagination", description: "كورس مجاني من جامعة هارفارد عبر منصة edX من أهم البرامج اللي بتقدّم مدخل حقيقي لفهم العمارة كفن وثقافة وتكنولوجيا.", registrationLink: "https://www.edx.org/learn/architecture/harvard-university-the-architectural-imagination", deadlineDate: "" },
+                    { title: "Technovation Girls", description: "رنامج عالمي بيدعم البنات من سن 8 إلى 18 سنة لتطوير حلول تكنولوجية لمشكلات المجتمع من خلال تصميم وبناء تطبيق موبايل كامل، والعمل على خطة عمل وتقديم مشروع متكامل للمسابقة الدولية", registrationLink: "https://my.technovationchallenge.org/signin#/", deadlineDate: "" },
+                    { title: "برنامج FGS الصيفي للبحث العلمي", description: "برنامج عالمي أونلاين لطلاب الثانوية من 15 إلى 18 سنة، يركز على تنمية مهارات البحث العلمي عبر مشاريع علمية متقدمة بإشراف باحثين دوليين. يشمل ورش وتطبيقات عملية في الفيزياء والكيمياء وعلوم الحياة والرياضيات. يشترط شغف بالعلوم ومستوى أكاديمي ممتاز. التقديم يبدأ عادة في الربيع.", registrationLink: "https://sites.google.com/thefgs.org/fgs", deadlineDate: "" },
+                    { title: "MedSTEMPowered", description: "مبادرة مجانية يقودها طلاب، موجّهة لطلاب الثانوية وبداية الجامعة المهتمين بالطب وعلوم STEM. يقدّم ورش متقدمة، وتجارب ظلّ افتراضي مع متخصصين، وفرص مشاركة في مبادرات صحية عالمية، إضافة إلى شهادات مميزة للطلاب الملتزمين", registrationLink: "https://medstempowered.org", deadlineDate: "" },
+                    { title: "Chinese for Beginners", description: "برنامج تعليمي مجاني مقدم من واحدة من أبرز الجامعات في الصين، يهدف لتعليم أساسيات اللغة الصينية للمتعلمين المبتدئين بشكل مبسّط وتدريجي. يغطي الكورس أساسيات النطق، المفرادات اليومية، الجمل الأساسية، والمهارات المطلوبة لبناء حوار بسيط بالصينية. يتميز بشرح مرئي واضح وتمارين تفاعلية تساعد على ترسيخ القواعد والنطق الصحيح", registrationLink: "https://www.coursera.org/learn/learn-chinese", deadlineDate: "" },
+                ]
+            },
+            grants: {
+                local: [
+                    { title: "منحة Train to Hire", description: "تُقدَّم منحة Train to Hire من معهد Komet بالتعاون مع هيئة تنمية صناعة تكنولوجيا المعلومات ITIDA بوزارة الاتصالات كمنحة دراسية مجانية بالكامل لتعلّم اللغة الألمانية بهدف تأهيل المتقدمين لسوق العمل ودعمهم حتى الحصول على أول فرصة وظيفية مناسبة.", registrationLink: "https://forms.gle/kGdLsZLqKMdqLmq89 ", deadlineDate: "" },
+                    { title: "منحة جامعة زويل للعلوم والتكنولوجيا", description: " منح كاملة وجزئية قائمة على التفوق العلمي والبحثي.", registrationLink: "https://zewailcity.edu.eg/main/content.php?lang=arabic&page=scholarships", deadlineDate: "" },
+                    { title: "منحة تكافل وكرامة للجامعات الأهلية", description: "منحة حكومية كاملة للطلاب المتفوقين من الأسر الأولى بالرعاية للدراسة بالجامعات الأهلية المصرية.", registrationLink: "https://egyaid.mohesr.gov.eg/", deadlineDate: "" },
+                    { title: "منحة الجامعات الأهلية (تفوق الثانوية العامة)", description: "إعفاء كلي أو جزئي من المصروفات للطلاب الحاصلين على مجموع مرتفع بالثانوية العامة", registrationLink: "https://egyaid.mohesr.gov.eg", deadlineDate: "" },
+                    { title: " منحة الجامعة البريطانية في مصر BUE", description: "منح أكاديمية واحتياج مادي للطلاب المصريين المتفوقين.", registrationLink: "https://www.bue.edu.eg/scholarships", deadlineDate: "" },
+                    { title: "منحة Study in Egypt (EGYAID)", description: "منح حكومية للطلاب المصريين والوافدين للدراسة في الجامعات المصرية", registrationLink: "https://study-in-egypt.gov.eg", deadlineDate: "" },
+                    { title: "منحة الجامعة الألمانية بالقاهرة GUC", description: "دعم مالي ومنح جزئية للطلاب المتفوقين وغير القادرين.", registrationLink: "https://www.guc.edu.eg/en/admission/undergraduate/scholarships.aspx", deadlineDate: "" },
+                    { title: "منحة جامعة النيل الأهلية", description: "منح جزئية وكاملة للمتفوقين أكاديميًا في مجالات الهندسة، الحاسبات، وإدارة الأعمال", registrationLink: "https://www.nu.edu.eg/scholarships", deadlineDate: "" },
+                    { title: "منحة جامعة مصر الدولية MIU", description: "منح تفوق وأوائل ثانوية وSTEM تشمل إعفاءات كبيرة من المصروفات.", registrationLink: "https://www.miuegypt.edu.eg/scholarships", deadlineDate: "" },
+                    { title: "منحة جامعة 6 أكتوبر", description: "خصومات ومنح دراسية للطلاب المتفوقين وذوي الظروف الخاصة.", registrationLink: "https://o6u.edu.eg/default.aspx?id=70", deadlineDate: "" },
+                    { title: "منحة جامعة النيل الأهلية للمعيدين والماجستير", description: "فرصة لخريجي الهندسة بمعدل GPA>3.6 للعمل معيدين في مواد الرياضيات والفيزياء الهندسية، مع تمويل كامل لدراسة الماجستير داخل الجامعة.", registrationLink: " https://www.nu.edu.eg/careers/teaching-assistant-school-engineering-and-applied-sciences", deadlineDate: "" },
+                    { title: "منحة جامعة مصر للعلوم والتكنولوجيا MUST", description: "منح تفوق دراسي ومنح جزئية في التخصصات الطبية والهندسية.", registrationLink: "https://must.edu.eg/Scholarships", deadlineDate: "" },
+                    
+                    ],
+                international: [
+                    { title: "منحة Erasmus Mundus (الاتحاد الأوروبي)", description: "منحة ماجستير ممولة بالكامل للدراسة في أكثر من دولة أوروبية، تشمل الرسوم كاملة وراتبًا شهريًا وسفرًا وتأمينًا صحيًا، وتتطلب شهادة جامعية ومستوى قوي في اللغة الإنجليزية.", registrationLink: "https://erasmus-plus.ec.europa.eu/news/27-new-joint-masters-join-the-erasmus-mundus-catalogue", deadlineDate: "" },
+                    { title: " Chinese Government Scholarship CSC", description: "توفر تمويلًا كاملاً يشمل الرسوم الدراسية، راتبًا شهريًا، سكنًا جامعيًا وتأمينًا طبيًا، وهي متاحة لطلاب البكالوريوس والماجستير والدكتوراه من مختلف الدول", registrationLink: "https://www.bngoh.com/2025/11/china-government-scholarshi-csc.html", deadlineDate: "" },
+                    { title: "منحة كوريا الجنوبية GKS 2026", description: "منحة حكومية مقدمة من Global Korea Scholarship لدراسة البكالوريوس بتمويل كامل، تشمل الرسوم، السكن، والتأمين، مع تقديم إلكتروني عبر Study in Korea خلال 15–30 سبتمبر 2025. عدد المقاعد محدود جدًا واختيار الجامعات يتم حسب المسار المخصص", registrationLink: "https://www.mofa.go.kr/kh-en/brd/m_25856/view.do?seq=66&utm_source=chatgpt.com", deadlineDate: "" },
+                    { title: "Tomorrow’s Leaders", description: "فرصة لطلاب الثانوية 2025 من مصر والدول العربية للانضمام للجامعات الأمريكية بالقاهرة وبيروت ولبنان، ممولة بالكامل وتشمل الرسوم والسكن والمصروفات والتأمين والكتب واللابتوب وتذاكر السفر وفصل في أمريكا، مع شرط التفوق الأكاديمي والنشاط القيادي", registrationLink: "www.TomorrowsLeadersProgram.org", deadlineDate: "25 نوفمبر 2025" },
+                    { title: "Eiffel Excellence Scholarship 2026", description: "فرصة للطلاب الدوليين المتميزين لدراسة البكالوريوس، الماجستير أو الدكتوراه في أفضل الجامعات الفرنسية، وتشمل المنحة الرسوم الدراسية كاملة، مصروف شهري، تذاكر سفر، سكن، تأمين صحي، ودعم أكاديمي، ممولة من وزارة أوروبا والشؤون الخارجية الفرنسية", registrationLink: "https://fullyscholarships.com/eiffel-excellence-scholarship-2026-in-france/", deadlineDate: "" },
+                    { title: "Doha Institute for Graduate Studies 2026", description: "فرصة للطلاب الدوليين لدراسة الماجستير أو الدكتوراه في معهد الدوحة، وتشمل المنحة الرسوم الدراسية كاملة، مصروف شهري، تذاكر سفر، سكن مجاني، وتأمين صحي", registrationLink: "https://fullyscholarships.com/doha-institute-for-graduate-studies-scholarship-2026/", deadlineDate: "" },
+                    { title: "Jönköping University 2026", description: "متاحة لدراسة البكالوريوس والماجستير لجميع الجنسيات، وتشمل المنحة خصم 30٪ من الرسوم الدراسية", registrationLink: "https://brightscholarship.com/jonkoping-university-scholarships-2026/", deadlineDate: "2 مايو 2026" },
+                    { title: "منح الدراسة في اليابان 2025", description: "متاحة لجميع الجنسيات لدراسة البكالوريوس، الماجستير، والدكتوراه في الجامعات اليابانية، ممولة بالكامل", registrationLink: "https://brightscholarship.com/scholarships-in-japan-without-ielts-2025/", deadlineDate: "" },
+                    { title: "Heidelberg University 2025", description: "متاحة لجميع الجنسيات لدراسة البكالوريوس، الماجستير، والدكتوراه في جامعة هايدلبرغ، ممولة بالكامل", registrationLink: "https://brightscholarship.com/heidelberg-university-scholarship-2025/", deadlineDate: "" },
+                    { title: " Summer Undergraduate Research 2026", description: "8 أسابيع لطلاب Biology & Medicine، يشمل بحث في مختبر عالمي، إقامة، سفر، منحة، ودعم فيزا", registrationLink: "https://courses.unil.ch/cours/fbm", deadlineDate: "31 ديسمبر 2025" },
+                    { title: "منحة Chevening (المملكة المتحدة)", description: "منحة بريطانية مرموقة للماجستير بتمويل كامل يشمل الرسوم والمعيشة والسفر، تشترط خبرة أو أنشطة قيادية ومستوى متقدم في اللغة الإنجليزية.", registrationLink: "", deadlineDate: "" },
+                ]
+            },
+            volunteering: {
+                local: [
+                    { title: "فرصة تطوع مع الهلال الأحمر المصري", description: "نضم للشباب في برامج الهلال الأحمر للتدريب على الإسعافات الأولية والعمل الإنساني والمجتمعي، واكتساب خبرة عملية وشهادات معتمدة", registrationLink: "https://egyptianrc.org/en/volunteer", deadlineDate: "" },
+                    { title: "تطوع مع جمعية رسالة", description: "انضم لبرامج جمعية رسالة للتطوع في رعاية الأيتام، قوافل مساعدات، تعليم الأطفال، والتبرع بالدم، واكتسب خبرة عملية ومهارات اجتماعية.", registrationLink: "https://www.resala.org/public/index.php/volunteering", deadlineDate: "" },
+                    { title: "تطوع مع مستشفى 57357", description: "انضم لفريق المتطوعين وشارك في دعم الأطفال المرضى من خلال أنشطة متنوعة مثل الأعمال الإدارية، الدعم النفسي للأسر، الورش الفنية، المسرح، الاحتفال بأعياد الميلاد، الكورال، التزيين، تحقيق الأمنيات، والرحلات الترفيهية.", registrationLink: "https://www.57357.org/volunteers", deadlineDate: "" },
+                    { title: "منصة متطوعين مصر – وزارة الشباب والرياضة", description: "فرصة تطوع أونلاين في مجالات متعددة مثل التوعية، النشر، التصميم، مع شهادة معتمدة من الوزارة", registrationLink: "https://egyouth.com/ar/register", deadlineDate: "" },
+                    { title: "مؤسسة شباب القادة – YLF", description: "فرص تطوع أونلاين في السوشيال ميديا، دعم وتنظيم الفعاليات الشبابية مع شهادات إلكترونية", registrationLink: "https://www.facebook.com/YLF.official", deadlineDate: "" },
+                    { title: "فرصة تطوع في برنامج شباب يدير شباب – YLY", description: "انضم لبرنامج حكومي لتطوير مهاراتك القيادية والمشاركة في تنظيم الفعاليات والمبادرات المجتمعية للشباب من 16 إلى 30 سنة", registrationLink: "https://www.facebook.com/YLYOfficial", deadlineDate: "" },
+                    { title: " تطوع مع Resala STEM Helpers – الموسم 3", description: "انضم لفريق متطوعي STEM وساعد في خلق محتوى تعليمي ودعم الطلاب في مجالات مثل التسويق، الإعلام الاجتماعي، التصميم، البحث، وإدارة الفعاليات", registrationLink: "https://forms.gle/2NxJv1NmtmESWYBX9", deadlineDate: "" },
+                    { title: "مؤسسة حياة كريمة", description: "انضم لمؤسسة خيرية تعمل على دعم حقوق المواطنين المصريين والحفاظ على كرامتهم، والمشاركة في برامج تنموية في مختلف المحافظات", registrationLink: "https://www.hayakarima.com/andm-lna/apply/6", deadlineDate: "" },
+                    { title: "مؤسسة البنك الطعام المصري", description: "شارك في توفير الغذاء ودعم الأسر المحتاجة من خلال أنشطة تطوعية متنوعة في مختلف محافظات مصر (عمر التطوع 18 عام فأكثر)", registrationLink: "https://www.foodbankegypt.org/", deadlineDate: "" },
+                    { title: "التطوع بمكتبة الإسكندرية", description: "فرصة تطوع للشباب تضم برنامجًا تدريبيًا مكثفًا لمدة شهر (4 – 29 يناير 2026) للتعرف على مهام الخدمات المرجعية وتنمية المهارات الشخصية المطلوبة لسوق العمل، يليها التطوع الفعلي لمدة ثلاثة أشهر حتى 30 إبريل 2026، ما يتيح اكتساب خبرة عملية ومحاكاة بيئة العمل والإسهام في خدمة البحث العلمي وتنمية المجتمع، مع الحصول على شهادة مشاركة وخطاب شكر تقديرًا للجهود المبذولة", registrationLink: "https://forms.gle/DkPDT9VuPmR4pEiy6", deadlineDate: "" },
+                    { title: "صناع الحياة", description: "شارك في أنشطة تنموية وخيرية لمحاربة الفقر ودعم المجتمع المحلي، متاح في العديد من المحافظات", registrationLink: "https://lifemakers.org", deadlineDate: "" },
+                ],
+                
+                international: [
+                    { title: "فرصة تطوع أوروبية ممولة بالكامل للشباب", description: "فرصة تطوع ممولة بالكامل من الاتحاد الأوروبي عبر برنامج Youth Solidarity Corps للشباب 18–30 سنة، تشمل السفر والتأمين والتدريب وشهادة رسمية", registrationLink: "https://youth.europa.eu/solidarity_en", deadlineDate: "" },
+                    { title: "منصة متطوعي الأمم المتحدة – UNV Online", description: "تطوع أونلاين في الترجمة، الكتابة، التصميم، البحث، مع شهادة معتمدة من الأمم المتحدة", registrationLink: "https://www.onlinevolunteering.org/en", deadlineDate: "" },
+                    { title: "Translators Without Borders", description: "تطوع في ترجمة النصوص للمجتمعات المحتاجة مع شهادة دولية", registrationLink: "https://translatorswithoutborders.org/volunteer", deadlineDate: "" },
+                    { title: "AIESEC – Global Volunteer", description: "رنامج تطوع دولي قصير المدة يتراوح بين 6 و8 أسابيع، ويتيح المشاركة في مشروعات مجتمعية وتعليمية وثقافية في عدد كبير من الدول. يوفر البرنامج عادةً الإقامة، بينما يتحمّل المتطوع تكاليف السفر. لا يشترط خبرة مسبقة، مما يجعله مناسبًا لطلاب الجامعات وحديثي التخرج", registrationLink: "https://aiesec.org", deadlineDate: "" },
+                    { title: "African Union Youth Volunteer Corps (AU-YVC)", description: "برنامج تطوعي رسمي تحت مظلة الاتحاد الإفريقي، مخصص للشباب من 18 إلى 35 عامًا، ويستمر من ستة أشهر إلى عام كامل. يوفر فرص عمل تنموي في قطاعات مثل التعليم، والصحة، والتنمية المستدامة، وبناء السلام. البرنامج ممول بالكامل بما يشمل تذاكر الطيران، والإقامة، والتأمين، وبدلًا شهريًا. يتم فتح باب التقديم مرة سنويًا", registrationLink: "https://au.int/en/ayv", deadlineDate: "" },
+                    { title: "Global Shapers Community", description: "مبادرة عالمية تابعة للمنتدى الاقتصادي العالمي تضم شبكات شبابية في مختلف الدول. العضوية تتيح المشاركة في مشروعات اجتماعية محلية، إضافة إلى فرص تمثيل دولي وحضور فعاليات عالمية. يتم الانضمام عبر التقديم على الهَبّات المحلية داخل كل دولة", registrationLink: "https://www.globalshapers.org", deadlineDate: "" },
+                    { title: "European Solidarity Corps – رومانيا (Sighișoara)", description: "فرصة تطوع دولية ممولة بالكامل ضمن برنامج فيلق التضامن الأوروبي، مخصصة للشباب من مختلف الدول. تشمل المشاريع أنشطة مجتمعية وثقافية، مع تمويل كامل يغطي تكاليف السفر، الإقامة، التأمين، ومصروف شهري", registrationLink: "https://youth.europa.eu/solidarity/opportunity/49037_en", deadlineDate: "15 يوليو 2026" },
+                    { title: "Youth Bridges – النمسا (فيينا)", description: "مشاريع تطوع ممولة بالكامل ضمن منظمة Youth Bridges Budapest، تشمل دعم ذوي الاحتياجات، الأنشطة الشبابية، والتواصل المجتمعي. مدة التطوع من مايو 2026 حتى مارس 2027، ويشمل التمويل السفر، الإقامة، والتدريب الميداني", registrationLink: "https://www.youthbridgesbudapest.org/projects_1/volunteering/upcoming-volunteer-projects", deadlineDate: "" },
+                    { title: "European Solidarity Corps ", description: "برنامج تطوع طويل المدى لمدة 6 أشهر، يشمل العمل مع الأطفال والمجتمع المحلي ضمن مدرسة ديمقراطية. التمويل كامل ويشمل السفر، الإقامة، التأمين، وبدل شهري. مدة المشروع من أبريل حتى أكتوبر 2026 ", registrationLink: "https://youth.europa.eu/solidarity/opportunity/49006_en", deadlineDate: "" },
+                    { title: "European Solidarity Corps – فرنسا", description: "فرص تطوع دولية ضمن برنامج ESC في مجالات الدعم الاجتماعي، الثقافة، البيئة، والمجتمع المحلي. التمويل يشمل تكاليف السفر، الإقامة، التأمين، وبدل شهري، ومتاحة للشباب العربي", registrationLink: "https://link-go.link/2025/10/13/france-volontaires", deadlineDate: "" },
+                ]
+            }
+        };
+
+        // تاريخ التنقل بين الصفحات
+        let navigationHistory = ['home-page'];
+        let currentCategory = '';
+        let currentOpportunityType = '';
+
+        // تهيئة الصفحة عند التحميل
+        document.addEventListener('DOMContentLoaded', function() {
+            // تعبئة الفئات الرئيسية
+            const mainCategoriesContainer = document.getElementById('main-categories');
+            
+            categories.forEach(category => {
+                const categoryCard = document.createElement('div');
+                categoryCard.className = 'category-card';
+                categoryCard.setAttribute('data-category', category.id);
+                
+                categoryCard.innerHTML = `
+                    <div class="category-header">
+                        <i class="${category.icon}"></i>
+                        <h3>${category.title}</h3>
+                    </div>
+                    <div class="category-description">
+                        <p>${category.description}</p>
+                    </div>
+                `;
+                
+                categoryCard.addEventListener('click', function() {
+                    currentCategory = category.id;
+                    document.getElementById('category-title').textContent = category.title;
+                    showPage('category-page');
+                });
+                
+                mainCategoriesContainer.appendChild(categoryCard);
+            });
+            
+            // إعداد محرك البحث
+            document.getElementById('search-btn').addEventListener('click', performSearch);
+            document.getElementById('search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') performSearch();
+            });
+            
+            // إعداد بطاقات المحلي والدولي
+            document.querySelectorAll('.option-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    currentOpportunityType = this.getAttribute('data-type');
+                    const typeName = currentOpportunityType === 'local' ? 'المحلية' : 'الدولية';
+                    document.getElementById('opportunities-title').textContent = 
+                        `الفرص ${typeName} - ${document.getElementById('category-title').textContent}`;
+                    
+                    loadOpportunities(currentCategory, currentOpportunityType);
+                    showPage('opportunities-page');
+                });
+            });
+            
+            // Initialize UI based on auth state
+            updateUIForLoggedOutUser();
+        });
+
+        // وظيفة تحميل الفرص
+        function loadOpportunities(category, type) {
+            const opportunitiesList = document.getElementById('opportunities-list');
+            opportunitiesList.innerHTML = '';
+            
+            let opportunities = [];
+            
+            if (opportunitiesData[category] && opportunitiesData[category][type]) {
+                opportunities = opportunitiesData[category][type];
+            } else {
+                for (let i = 1; i <= 10; i++) {
+                    opportunities.push({
+                        title: `فرصة ${i} في ${category} - ${type}`,
+                        description: `وصف مفصل لفرصة ${i} في فئة ${category} من النوع ${type}. هذه فرصة رائعة للشباب المصري للمشاركة والاستفادة.`,
+                        registrationLink: "#",
+                        deadlineDate: "31 ديسمبر 2023"
+                    });
+                }
+            }
+            
+            opportunities.forEach((opportunity, index) => {
+                const opportunityCard = document.createElement('div');
+                opportunityCard.className = 'opportunity-card';
+                opportunityCard.setAttribute('data-index', index);
+                
+                // Check if this opportunity is in favorites
+                const isFavorite = appState.userData.favorites.some(fav => 
+                    fav.title === opportunity.title && fav.category === category
+                );
+                
+                opportunityCard.innerHTML = `
+                    <div class="favorite-badge ${isFavorite ? 'favorited' : ''}" 
+                         onclick="toggleFavorite(${JSON.stringify(opportunity).replace(/"/g, '&quot;')}, '${category}')">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <div class="opportunity-header">
+                        <div class="opportunity-title">${opportunity.title}</div>
+                        <div class="opportunity-type">${type === 'local' ? 'محلي' : 'دولي'}</div>
+                    </div>
+                    <div class="opportunity-body">
+                        <p>${opportunity.description}</p>
+                    </div>
+                    <div class="opportunity-footer">
+                        <a href="${opportunity.registrationLink}" class="register-btn" target="_blank">
+                            <i class="fas fa-user-plus"></i> سجل الآن
+                        </a>
+                        <p style="margin-top: 1rem; font-size: 0.9rem; color: #777;">
+                            <i class="fas fa-clock"></i> آخر موعد للتسجيل: ${opportunity.deadlineDate}
+                        </p>
+                    </div>
+                `;
+                
+                opportunityCard.addEventListener('click', function(e) {
+                    if (e.target.closest('.favorite-badge') || e.target.closest('.register-btn')) return;
+                    
+                    document.querySelectorAll('.opportunity-card.expanded').forEach(card => {
+                        if (card !== this) card.classList.remove('expanded');
+                    });
+                    
+                    this.classList.toggle('expanded');
+                });
+                
+                opportunitiesList.appendChild(opportunityCard);
+            });
+        }
+        // وظيفة البحث
+        function performSearch() {
+            const searchTerm = document.getElementById('search-input').value.trim().toLowerCase();
+            
+            if (searchTerm === '') {
+                showError("يرجى إدخال مصطلح البحث");
+                return;
+            }
+            
+            // البحث في جميع الفرص
+            const searchResults = [];
+            
+            // البحث في جميع الفئات والأنواع
+            Object.keys(opportunitiesData).forEach(category => {
+                ['local', 'international'].forEach(type => {
+                    if (opportunitiesData[category] && opportunitiesData[category][type]) {
+                        opportunitiesData[category][type].forEach(opportunity => {
+                            if (opportunity.title.toLowerCase().includes(searchTerm) || 
+                                (opportunity.description && opportunity.description.toLowerCase().includes(searchTerm))) {
+                                searchResults.push({
+                                    ...opportunity,
+                                    category: category,
+                                    type: type,
+                                    categoryName: categories.find(c => c.id === category)?.title || category
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+            
+            if (searchResults.length === 0) {
+                document.getElementById('opportunities-title').textContent = `نتائج البحث عن: "${searchTerm}"`;
+                const opportunitiesList = document.getElementById('opportunities-list');
+                opportunitiesList.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+                        <i class="fas fa-search" style="font-size: 4rem; color: #ccc; margin-bottom: 1rem;"></i>
+                        <h3>لا توجد نتائج</h3>
+                        <p>لم نعثر على فرص تطابق "${searchTerm}"</p>
+                        <button class="btn-primary" onclick="showPage('home-page')" style="margin-top: 1rem;">
+                            <i class="fas fa-arrow-right"></i> العودة للرئيسية
+                        </button>
+                    </div>
+                `;
+                showPage('opportunities-page');
+                return;
+            }
+            
+            // عرض نتائج البحث
+            document.getElementById('opportunities-title').textContent = `نتائج البحث عن: "${searchTerm}" (${searchResults.length} نتيجة)`;
+            const opportunitiesList = document.getElementById('opportunities-list');
+            opportunitiesList.innerHTML = '';
+            
+            searchResults.forEach((opportunity, index) => {
+                const isFavorite = appState.userData.favorites.some(fav => 
+                    fav.title === opportunity.title && fav.category === opportunity.category
+                );
+                
+                const opportunityCard = document.createElement('div');
+                opportunityCard.className = 'opportunity-card';
+                opportunityCard.style.position = 'relative';
+                
+                opportunityCard.innerHTML = `
+                    <div class="favorite-badge ${isFavorite ? 'favorited' : ''}" 
+                        onclick="event.stopPropagation(); toggleFavorite(${JSON.stringify({
+                            title: opportunity.title, 
+                            description: opportunity.description, 
+                            registrationLink: opportunity.registrationLink, 
+                            deadlineDate: opportunity.deadlineDate
+                        }).replace(/"/g, '&quot;')}, '${opportunity.category}')">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <div class="opportunity-header">
+                        <div class="opportunity-title">${opportunity.title}</div>
+                        <div class="opportunity-type">${opportunity.type === 'local' ? 'محلي' : 'دولي'} - ${opportunity.categoryName}</div>
+                    </div>
+                    <div class="opportunity-body">
+                        <p>${opportunity.description}</p>
+                    </div>
+                    <div class="opportunity-footer">
+                        <a href="${opportunity.registrationLink || '#'}" class="register-btn" target="_blank" onclick="event.stopPropagation()">
+                            <i class="fas fa-user-plus"></i> سجل الآن
+                        </a>
+                        ${opportunity.deadlineDate ? `
+                        <p style="margin-top: 1rem; font-size: 0.9rem; color: #777;">
+                            <i class="fas fa-clock"></i> آخر موعد للتسجيل: ${opportunity.deadlineDate}
+                        </p>
+                        ` : ''}
+                    </div>
+                `;
+                
+                opportunityCard.addEventListener('click', function(e) {
+                    if (e.target.closest('.favorite-badge') || e.target.closest('.register-btn')) return;
+                    
+                    document.querySelectorAll('.opportunity-card.expanded').forEach(card => {
+                        if (card !== this) card.classList.remove('expanded');
+                    });
+                    
+                    this.classList.toggle('expanded');
+                });
+                
+                opportunitiesList.appendChild(opportunityCard);
+            });
+            
+            showPage('opportunities-page');
+        }
+        
+
+        function showPage(pageId) {
+            if (navigationHistory[navigationHistory.length - 1] !== pageId) {
+                navigationHistory.push(pageId);
+            }
+            
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            document.getElementById(pageId).classList.add('active');
+            
+            // Load page-specific content
+            if (pageId === 'favorites-page') loadFavoritesPage();
+            if (pageId === 'settings-page') loadSettingsPage();
+            if (pageId === 'notifications-page') loadNotificationsPage();
+            if (pageId === 'help-page') {
+                // Help page is static, no need to load
+            }
+            
+            updateBottomNav(pageId);
+        }
+
+        function goBack() {
+            if (navigationHistory.length > 1) {
+                navigationHistory.pop();
+                const previousPage = navigationHistory[navigationHistory.length - 1];
+                showPage(previousPage);
+            } else {
+                showPage('home-page');
+            }
+        }
+
+        function updateBottomNav(pageId) {
+            document.querySelectorAll('.bottom-nav .nav-item').forEach(item => {
+                item.classList.remove('active');
+                
+                const itemPage = {
+                    'home-page': 0,
+                    'contact-page': 1,
+                    'about-page': 3,
+                    'account-page': 4
+                }[pageId];
+                
+                if (Array.from(document.querySelectorAll('.bottom-nav .nav-item')).indexOf(item) === itemPage) {
+                    item.classList.add('active');
+                }
+            });
+        }
+
+        function toggleSideMenu() {
+            document.getElementById('sideMenu').classList.toggle('active');
+        }
+
+        document.addEventListener('click', function(event) {
+            const sideMenu = document.getElementById('sideMenu');
+            const menuButton = document.querySelector('.nav-item:nth-child(3)');
+            
+            if (sideMenu.classList.contains('active') && 
+                !sideMenu.contains(event.target) && 
+                !menuButton.contains(event.target)) {
+                sideMenu.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
